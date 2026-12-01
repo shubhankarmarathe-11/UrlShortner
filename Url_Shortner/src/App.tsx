@@ -5,6 +5,7 @@ import Signup from "./pages/Auth/Signup";
 import Dashboard from "./pages/Profile/Dashboard";
 import { AnalyticsPage } from "./pages/Profile/AnalyticsPage";
 import AuthenticateEmail from "./pages/Auth/AuthenticateEmail";
+import FileUpload from "./pages/Upload/FileUpload";
 
 function App() {
   return (
@@ -67,6 +68,15 @@ function App() {
           element={
             <>
               <AnalyticsPage />
+            </>
+          }
+        />
+
+        <Route
+          path="/upload"
+          element={
+            <>
+              <FileUpload />
             </>
           }
         />

@@ -11,6 +11,7 @@ import {
   Clock,
   Globe,
   CheckCircle2,
+  CloudUpload,
 } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -50,6 +51,14 @@ const LandingPage = () => {
           </div>
 
           <nav className="flex items-center gap-2 sm:gap-3">
+            <Button
+              onClick={() => navigate("/upload")}
+              variant="ghost"
+              className="px-3 sm:px-4 text-sm sm:text-base font-medium text-slate-600 hover:text-indigo-600 hover:bg-indigo-50/50 cursor-pointer rounded-lg transition-colors flex items-center gap-1.5"
+            >
+              <CloudUpload className="w-4 h-4" />
+              <span className="hidden sm:inline">Upload</span>
+            </Button>
             <Button
               onClick={() => navigate("/sign-in")}
               variant="ghost"

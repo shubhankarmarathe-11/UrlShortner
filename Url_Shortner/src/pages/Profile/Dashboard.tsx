@@ -25,6 +25,7 @@ import {
   Eye,
   EyeOff,
   X,
+  CloudUpload,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect, useRef } from "react";
@@ -596,6 +597,15 @@ const Dashboard = () => {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
+            <Button
+              onClick={() => navigate("/upload")}
+              variant="ghost"
+              className="text-xs sm:text-sm text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50 rounded-lg px-2.5 sm:px-3 h-9 cursor-pointer flex items-center gap-1.5 transition-colors font-medium"
+            >
+              <CloudUpload className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">File Upload</span>
+            </Button>
+
             {authStatus === "not verified" && (
               <Button
                 onClick={TriggerAuthenticateEmail}
