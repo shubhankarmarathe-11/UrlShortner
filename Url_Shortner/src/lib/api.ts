@@ -206,3 +206,183 @@ export async function addAccountPassword(password: string): Promise<string> {
     return "Internal server error";
   }
 }
+
+export interface UploadedFileItem {
+  id: string;
+  filename: string;
+  sizeBytes: number | null;
+  mimeType: string | null;
+  url: string | null;
+  createdAt: string | null;
+  totalChunks: number | null;
+  status: string | null;
+  raw: Record<string, unknown>;
+}
+
+function pickString(
+  obj: Record<string, unknown>,
+  keys: string[],
+): string | null {
+  for (const key of keys) {
+    const val = obj[key];
+    if (typeof val === "string" && val.trim().length > 0) {
+      return val.trim();
+    }
+  }
+  return null;
+}
+
+function pickNumber(
+  obj: Record<string, unknown>,
+  keys: string[],
+): number | null {
+  for (const key of keys) {
+    const val = obj[key];
+    if (typeof val === "number" && Number.isFinite(val)) {
+      return val;
+    }
+    if (typeof val === "string" && val.trim() !== "") {
+      const parsed = Number(val);
+      if (Number.isFinite(parsed)) return parsed;
+    }
+  }
+  return null;
+}
+
+export function normalizeUploadedFile(
+  entry: unknown,
+  index: number,
+): UploadedFileItem {
+  if (typeof entry === "string") {
+    const trimmed = entry.trim();
+    const isUrl = /^https?:\/\//i.test(trimmed) || trimmed.startsWith("/");
+    const inferredName = isUrl
+      ? trimmed.split("/").filter(Boolean).pop() || trimmed
+      : trimmed;
+    return {
+      id: `file-${index}-${inferredName}`,
+      filename: inferredName || `File #${index + 1}`,
+      sizeBytes: null,
+      mimeType: null,
+      url: isUrl ? trimmed : null,
+      createdAt: null,
+      totalChunks: null,
+      status: null,
+      raw: { value: entry },
+    };
+  }
+
+  const obj =
+    entry && typeof entry === "object"
+      ? (entry as Record<string, unknown>)
+      : {};
+
+  const filename =
+    pickString(obj, [
+      "filename",
+      "fileName",
+      "originalName",
+      "originalname",
+      "name",
+      "file_name",
+      "title",
+    ]) || `File #${index + 1}`;
+
+  const id =
+    pickString(obj, ["_id", "id", "fileId", "file_id", "key"]) ||
+    `file-${index}-${filename}`;
+
+  const sizeBytes = pickNumber(obj, [
+    "filesize",
+    "fileSize",
+    "file_size",
+    "size",
+    "bytes",
+    "length",
+  ]);
+
+  const mimeType = pickString(obj, [
+    "mimetype",
+    "mimeType",
+    "mime_type",
+    "filetype",
+    "fileType",
+    "file_type",
+    "contentType",
+    "content_type",
+    "type",
+  ]);
+
+  const url = pickString(obj, [
+    "url",
+    "fileUrl",
+    "file_url",
+    "downloadUrl",
+    "download_url",
+    "publicUrl",
+    "public_url",
+    "location",
+    "path",
+    "filepath",
+    "file_path",
+  ]);
+
+  const createdAt = pickString(obj, [
+    "createdAt",
+    "created_at",
+    "uploadedAt",
+    "uploaded_at",
+    "updatedAt",
+    "updated_at",
+    "timestamp",
+    "date",
+  ]);
+
+  const totalChunks = pickNumber(obj, [
+    "totalchunknumber",
+    "totalChunks",
+    "total_chunks",
+    "chunks",
+    "chunkCount",
+  ]);
+
+  const status = pickString(obj, ["status", "state"]);
+
+  return {
+    id,
+    filename,
+    sizeBytes,
+    mimeType,
+    url,
+    createdAt,
+    totalChunks,
+    status,
+    raw: obj,
+  };
+}
+
+/**
+ * Fetches uploaded files array from `${AUTH_URL}/api/file/fetch_files_data`.
+ */
+export async function fetchUploadedFiles(): Promise<UploadedFileItem[]> {
+  const res = await axios.get(`${AUTH_URL}/api/file/fetch_files_data`, {
+    withCredentials: true,
+    timeout: 10000,
+  });
+
+  const parsed = safeJsonParse<unknown>(res.data, []);
+
+  let rawList: unknown[] = [];
+  if (Array.isArray(parsed)) {
+    rawList = parsed;
+  } else if (parsed && typeof parsed === "object") {
+    const record = parsed as Record<string, unknown>;
+    if (Array.isArray(record.data)) {
+      rawList = record.data;
+    } else if (Array.isArray(record.files)) {
+      rawList = record.files;
+    }
+  }
+
+  return rawList.map((item, idx) => normalizeUploadedFile(item, idx));
+}
