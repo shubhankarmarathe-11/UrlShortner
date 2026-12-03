@@ -209,7 +209,9 @@ export async function addAccountPassword(password: string): Promise<string> {
 
 export interface UploadedFileItem {
   id: string;
+  hasServerId: boolean;
   filename: string;
+  filepath: string | null;
   sizeBytes: number | null;
   mimeType: string | null;
   url: string | null;
@@ -217,6 +219,22 @@ export interface UploadedFileItem {
   totalChunks: number | null;
   status: string | null;
   raw: Record<string, unknown>;
+}
+
+function pickId(
+  obj: Record<string, unknown>,
+  keys: string[],
+): string | null {
+  for (const key of keys) {
+    const val = obj[key];
+    if (typeof val === "string" && val.trim().length > 0) {
+      return val.trim();
+    }
+    if (typeof val === "number" && Number.isFinite(val)) {
+      return String(val);
+    }
+  }
+  return null;
 }
 
 function pickString(
@@ -255,13 +273,13 @@ export function normalizeUploadedFile(
 ): UploadedFileItem {
   if (typeof entry === "string") {
     const trimmed = entry.trim();
-    const isUrl = /^https?:\/\//i.test(trimmed) || trimmed.startsWith("/");
-    const inferredName = isUrl
-      ? trimmed.split("/").filter(Boolean).pop() || trimmed
-      : trimmed;
+    const isUrl = /^https?:\/\//i.test(trimmed);
+    const inferredName = trimmed.split("/").filter(Boolean).pop() || trimmed;
     return {
       id: `file-${index}-${inferredName}`,
+      hasServerId: false,
       filename: inferredName || `File #${index + 1}`,
+      filepath: isUrl ? null : trimmed || null,
       sizeBytes: null,
       mimeType: null,
       url: isUrl ? trimmed : null,
@@ -288,9 +306,17 @@ export function normalizeUploadedFile(
       "title",
     ]) || `File #${index + 1}`;
 
-  const id =
-    pickString(obj, ["_id", "id", "fileId", "file_id", "key"]) ||
-    `file-${index}-${filename}`;
+  const serverId = pickId(obj, [
+    "_id",
+    "id",
+    "file_id",
+    "fileId",
+    "key",
+    "uuid",
+  ]);
+  const id = serverId || `file-${index}-${filename}`;
+
+  const filepath = pickString(obj, ["filepath", "file_path", "path"]);
 
   const sizeBytes = pickNumber(obj, [
     "filesize",
@@ -322,9 +348,6 @@ export function normalizeUploadedFile(
     "publicUrl",
     "public_url",
     "location",
-    "path",
-    "filepath",
-    "file_path",
   ]);
 
   const createdAt = pickString(obj, [
@@ -350,7 +373,9 @@ export function normalizeUploadedFile(
 
   return {
     id,
+    hasServerId: serverId !== null,
     filename,
+    filepath,
     sizeBytes,
     mimeType,
     url,
@@ -385,4 +410,17 @@ export async function fetchUploadedFiles(): Promise<UploadedFileItem[]> {
   }
 
   return rawList.map((item, idx) => normalizeUploadedFile(item, idx));
+}
+
+/**
+ * Deletes an uploaded file using `${AUTH_URL}/api/file/delete_file/{file_id}`.
+ */
+export async function deleteUploadedFile(fileId: string): Promise<void> {
+  await axios.delete(
+    `${AUTH_URL}/api/file/delete_file/${encodeURIComponent(fileId)}`,
+    {
+      withCredentials: true,
+      timeout: 10000,
+    },
+  );
 }

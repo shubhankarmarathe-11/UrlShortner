@@ -7,16 +7,12 @@ import {
   Copy,
   Check,
   ExternalLink,
-  Calendar,
   Clock,
   Sparkles,
   Search,
-  Plus,
   AlertCircle,
-  Hash,
   Globe,
   Layers,
-  Shuffle,
   RefreshCw,
   ShieldAlert,
   ArrowRight,
@@ -32,16 +28,18 @@ import {
   FileArchive,
   FileCode2,
   HardDrive,
+  Share2,
+  FolderOpen,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect, useRef } from "react";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import axios from "axios";
 import { Input } from "@/components/ui/input";
-import { generateRandomSlug } from "@/lib/utils";
 import { isLoggedIn } from "@/store/Loggedin";
 import { Spinner } from "@/components/ui/spinner";
 import { Card, CardContent } from "@/components/ui/card";
+import { CreateShortLinkForm } from "@/components/CreateShortLinkForm";
 import {
   AUTH_URL,
   SHORT_URL,
@@ -53,6 +51,7 @@ import {
   checkEmailAuthenticationStatus,
   checkPasswordAddedStatus,
   fetchUploadedFiles,
+  deleteUploadedFile,
 } from "@/lib/api";
 import type { UploadedFileItem } from "@/lib/api";
 import { formatBytes } from "@/lib/indexedDbUpload";
@@ -87,8 +86,6 @@ const Dashboard = () => {
   const SetisLogged = isLoggedIn((state) => state.makeLogged);
   const SetisLogout = isLoggedIn((state) => state.makeLogout);
 
-  const blockOlddate = new Date().toISOString().slice(0, 16);
-
   const [shoLoader, SetshowLoader] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [authStatus, setAuthStatus] = useState<string | null>(null);
@@ -102,7 +99,6 @@ const Dashboard = () => {
 
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [showAlert, SetshowAlert] = useState({
     status: false,
@@ -112,31 +108,7 @@ const Dashboard = () => {
 
   const alertTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const [linkData, SetlinkData] = useState(() => {
-    const initialUrl = location.state?.initialUrl || "";
-    return {
-      longlink: initialUrl,
-      slug: initialUrl ? generateRandomSlug(8) : "",
-      datetime: "",
-    };
-  });
-
-  const handleUrlChange = (newUrl: string) => {
-    SetlinkData((prev) => {
-      // Auto-generate 8-character slug if slug is currently empty and user enters a URL
-      const shouldAutoGenerate = newUrl.trim().length > 0 && !prev.slug.trim();
-      return {
-        ...prev,
-        longlink: newUrl,
-        slug: shouldAutoGenerate ? generateRandomSlug(8) : prev.slug,
-      };
-    });
-  };
-
-  const handleGenerateRandomSlug = () => {
-    const newSlug = generateRandomSlug(8);
-    SetlinkData((prev) => ({ ...prev, slug: newSlug }));
-  };
+  const initialShortenerUrl = location.state?.initialUrl || "";
 
   const [FetchedLinks, SetFetchedLinks] = useState<any[]>([]);
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFileItem[]>([]);
@@ -144,6 +116,9 @@ const Dashboard = () => {
   const [isRefreshingFiles, setIsRefreshingFiles] = useState(false);
   const [filesError, setFilesError] = useState<string | null>(null);
   const [fileSearchQuery, setFileSearchQuery] = useState("");
+  const [deletingFileId, setDeletingFileId] = useState<string | null>(null);
+  const [shareTargetFile, setShareTargetFile] =
+    useState<UploadedFileItem | null>(null);
 
   function ShowAlert(status: boolean, title: string, desc: string) {
     if (alertTimerRef.current) {
@@ -235,8 +210,8 @@ const Dashboard = () => {
         typeof error?.response?.data === "string"
           ? error.response.data.trim()
           : error?.response?.data?.detail ||
-            error?.response?.data?.message ||
-            "";
+          error?.response?.data?.message ||
+          "";
 
       if (errData.toLowerCase().includes("internal server error")) {
         ShowAlert(true, "Error", "Internal server error");
@@ -427,46 +402,45 @@ const Dashboard = () => {
     }
   }
 
-  // Post request
-  async function CreatelinkFunction() {
-    if (!linkData.longlink.trim() || !linkData.slug.trim()) {
+  async function DeleteFileFunction(file: UploadedFileItem) {
+    if (!file.hasServerId) {
       ShowAlert(
         true,
-        "Missing Fields",
-        "Please provide both destination URL and custom slug.",
+        "Cannot Delete File",
+        "No valid file ID was provided by the server for this item.",
       );
       return;
     }
 
-    setIsSubmitting(true);
+    if (
+      !window.confirm(
+        `Are you sure you want to delete "${file.filename}"?`,
+      )
+    ) {
+      return;
+    }
+
+    const previousFiles = [...uploadedFiles];
+    setDeletingFileId(file.id);
+    setUploadedFiles((prev) => prev.filter((item) => item.id !== file.id));
+
     try {
-      const expireDate = linkData.datetime
-        ? new Date(linkData.datetime).toISOString()
-        : null;
-
-      const res = await axios.post(
-        `${SHORT_URL}/api/short/link`,
-        {
-          slug: linkData.slug.trim(),
-          longlink: linkData.longlink.trim(),
-          expiretime: expireDate,
-        },
-        { withCredentials: true },
-      );
-
-      if (res.status === 201 || res.status === 200) {
-        SetlinkData({ datetime: "", longlink: "", slug: "" });
-        ShowAlert(true, "Success", "Short link created successfully!");
-        GetActiveLinksFunction();
+      await deleteUploadedFile(file.id);
+      if (shareTargetFile?.id === file.id) {
+        setShareTargetFile(null);
       }
-    } catch (error: any) {
+      ShowAlert(true, "Deleted", `"${file.filename}" deleted successfully.`);
+    } catch (error: unknown) {
+      setUploadedFiles(previousFiles);
       ShowAlert(
         true,
-        "Please try again",
-        getErrorMessage(error, "Failed to create link"),
+        "Failed to delete file",
+        getErrorMessage(error, "Could not delete file"),
       );
     } finally {
-      setIsSubmitting(false);
+      if (isMountedRef.current) {
+        setDeletingFileId(null);
+      }
     }
   }
 
@@ -575,6 +549,75 @@ const Dashboard = () => {
               </AlertDescription>
             </div>
           </Alert>
+        </div>
+      )}
+
+      {/* Share File Short Link Modal Dialog */}
+      {shareTargetFile && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-200"
+          onClick={() => setShareTargetFile(null)}
+        >
+          <div
+            className="relative w-full max-w-2xl bg-white border border-sky-100 rounded-2xl shadow-2xl p-6 sm:p-8 animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setShareTargetFile(null)}
+              className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="flex items-center gap-3 mb-5 pr-8">
+              <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                <Share2 className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <h3 className="text-lg sm:text-xl font-bold text-slate-900 truncate">
+                  Share File via Short Link
+                </h3>
+                <p className="text-xs text-slate-500 truncate">
+                  Create a short link for{" "}
+                  <span className="font-semibold text-slate-700">
+                    {shareTargetFile.filename}
+                  </span>
+                </p>
+              </div>
+            </div>
+
+            {shareTargetFile.filepath && (
+              <div className="mb-5 rounded-xl bg-slate-50 border border-slate-200/80 px-3.5 py-2.5 flex items-center gap-2 text-xs text-slate-600">
+                <FolderOpen className="w-4 h-4 text-slate-400 shrink-0" />
+                <span className="font-medium text-slate-500 shrink-0">
+                  Stored path:
+                </span>
+                <span className="font-mono text-slate-700 truncate">
+                  {shareTargetFile.filepath}
+                </span>
+              </div>
+            )}
+
+            <CreateShortLinkForm
+              key={shareTargetFile.id}
+              initialUrl={
+                shareTargetFile.url ||
+                (shareTargetFile.filepath &&
+                /^https?:\/\//i.test(shareTargetFile.filepath)
+                  ? shareTargetFile.filepath
+                  : "")
+              }
+              storedFilepath={shareTargetFile.filepath}
+              submitLabel="Create Share Link"
+              onAlert={ShowAlert}
+              onCancel={() => setShareTargetFile(null)}
+              onSuccess={() => {
+                setShareTargetFile(null);
+                GetActiveLinksFunction(false);
+              }}
+            />
+          </div>
         </div>
       )}
 
@@ -872,13 +915,12 @@ const Dashboard = () => {
 
           <Card className="bg-white border-sky-100 shadow-sm rounded-2xl p-4 sm:p-5 flex items-center gap-4">
             <div
-              className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${
-                authStatus === "verified"
+              className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${authStatus === "verified"
                   ? "bg-emerald-50 text-emerald-600"
                   : authStatus === "not verified"
                     ? "bg-amber-50 text-amber-600"
                     : "bg-emerald-50 text-emerald-600"
-              }`}
+                }`}
             >
               {authStatus === "not verified" ? (
                 <ShieldAlert className="w-6 h-6" />
@@ -891,13 +933,12 @@ const Dashboard = () => {
                 Account Status
               </p>
               <h3
-                className={`text-2xl sm:text-3xl font-extrabold mt-0.5 ${
-                  authStatus === "verified"
+                className={`text-2xl sm:text-3xl font-extrabold mt-0.5 ${authStatus === "verified"
                     ? "text-emerald-600"
                     : authStatus === "not verified"
                       ? "text-amber-600 text-xl sm:text-2xl"
                       : "text-emerald-600"
-                }`}
+                  }`}
               >
                 {authStatus === "verified"
                   ? "Verified"
@@ -943,106 +984,11 @@ const Dashboard = () => {
             </div>
           </div>
 
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              CreatelinkFunction();
-            }}
-            className="space-y-5"
-          >
-            {/* Long URL */}
-            <div className="space-y-1.5">
-              <label className="text-xs sm:text-sm font-semibold text-slate-700 flex items-center gap-1.5">
-                <Link2 className="w-4 h-4 text-indigo-500" />
-                <span>Destination Long URL</span>
-              </label>
-              <Input
-                type="url"
-                placeholder="https://example.com/your-destination-link"
-                value={linkData.longlink}
-                onChange={(e) => handleUrlChange(e.target.value)}
-                className="h-12 px-4 text-sm bg-white border-slate-200 rounded-xl focus-visible:ring-2 focus-visible:ring-indigo-500/20 focus-visible:border-indigo-500 transition-all"
-                required={true}
-              />
-            </div>
-
-            {/* Slug & Date Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-              {/* Slug Input */}
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs sm:text-sm font-semibold text-slate-700 flex items-center gap-1.5">
-                    <Hash className="w-4 h-4 text-indigo-500" />
-                    <span>Custom Slug / Alias</span>
-                  </label>
-                  <button
-                    type="button"
-                    onClick={handleGenerateRandomSlug}
-                    className="text-xs font-medium text-indigo-600 hover:text-indigo-700 hover:underline flex items-center gap-1 cursor-pointer transition-colors"
-                  >
-                    <Shuffle className="w-3 h-3" />
-                    <span>Generate Random</span>
-                  </button>
-                </div>
-                <div className="relative flex items-center">
-                  <Input
-                    type="text"
-                    className="h-12 pl-4 pr-26 text-sm bg-white border-slate-200 rounded-xl focus-visible:ring-2 focus-visible:ring-indigo-500/20 focus-visible:border-indigo-500 transition-all font-mono"
-                    placeholder="e.g. 8-char alias or custom"
-                    value={linkData.slug}
-                    onChange={(e) => {
-                      SetlinkData({ ...linkData, slug: e.target.value });
-                    }}
-                    required={true}
-                  />
-                  <button
-                    type="button"
-                    onClick={handleGenerateRandomSlug}
-                    title="Generate random 8-character slug"
-                    className="absolute right-1.5 h-9 px-3 text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg flex items-center gap-1.5 transition-all cursor-pointer border border-indigo-100/80 active:scale-95"
-                  >
-                    <Shuffle className="w-3.5 h-3.5" />
-                    <span>Random</span>
-                  </button>
-                </div>
-                <p className="text-[11px] text-slate-400">
-                  Auto-fills when entering a URL, or click "Random" to generate
-                  an 8-character slug.
-                </p>
-              </div>
-
-              {/* Expiration DateTime */}
-              <div className="space-y-1.5">
-                <label className="text-xs sm:text-sm font-semibold text-slate-700 flex items-center gap-1.5">
-                  <Calendar className="w-4 h-4 text-indigo-500" />
-                  <span>Expiration Date & Time</span>
-                </label>
-                <Input
-                  min={blockOlddate}
-                  className="h-12 px-4 text-sm bg-white border-slate-200 rounded-xl focus-visible:ring-2 focus-visible:ring-indigo-500/20 focus-visible:border-indigo-500 transition-all"
-                  type="datetime-local"
-                  value={linkData.datetime}
-                  onChange={(e) => {
-                    SetlinkData({ ...linkData, datetime: e.target.value });
-                  }}
-                  required={true}
-                />
-              </div>
-            </div>
-
-            <Button
-              className="h-12 px-8 text-sm sm:text-base font-semibold bg-gradient-to-r from-indigo-600 to-sky-500 hover:from-indigo-700 hover:to-sky-600 text-white shadow-md shadow-indigo-500/25 cursor-pointer rounded-xl flex items-center gap-2 transition-all"
-              type="submit"
-              disabled={isSubmitting}
-            >
-              <Plus className="w-4 h-4" />
-              <span>
-                {isSubmitting
-                  ? "Generating Short Link..."
-                  : "Create Short Link"}
-              </span>
-            </Button>
-          </form>
+          <CreateShortLinkForm
+            initialUrl={initialShortenerUrl}
+            onAlert={ShowAlert}
+            onSuccess={() => GetActiveLinksFunction()}
+          />
         </Card>
 
         {/* Links List Section */}
@@ -1140,11 +1086,10 @@ const Dashboard = () => {
                             {data.Slug}
                           </span>
                           <span
-                            className={`text-xs px-2.5 py-0.5 rounded-full font-medium ${
-                              isExpired
+                            className={`text-xs px-2.5 py-0.5 rounded-full font-medium ${isExpired
                                 ? "bg-rose-100 text-rose-700"
                                 : "bg-emerald-100 text-emerald-700"
-                            }`}
+                              }`}
                           >
                             {isExpired ? "Expired" : "Active"}
                           </span>
@@ -1192,11 +1137,10 @@ const Dashboard = () => {
                             onClick={() => handleCopyLink(shortUrl, data._id)}
                             variant="ghost"
                             size="sm"
-                            className={`h-8 px-2.5 text-xs font-semibold rounded-lg shrink-0 cursor-pointer transition-all ${
-                              isCopied
+                            className={`h-8 px-2.5 text-xs font-semibold rounded-lg shrink-0 cursor-pointer transition-all ${isCopied
                                 ? "bg-emerald-600 text-white hover:bg-emerald-700"
                                 : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-100"
-                            }`}
+                              }`}
                           >
                             {isCopied ? (
                               <>
@@ -1367,12 +1311,7 @@ const Dashboard = () => {
                 const fileExt = file.filename.includes(".")
                   ? file.filename.split(".").pop()?.toUpperCase()
                   : null;
-                const copyKey = `file-${file.id}`;
-                const isFileUrlCopied = copiedId === copyKey;
-                const resolvedUrl =
-                  file.url && file.url.startsWith("/")
-                    ? `${AUTH_URL}${file.url}`
-                    : file.url;
+                const isDeletingThis = deletingFileId === file.id;
 
                 return (
                   <Card
@@ -1439,42 +1378,41 @@ const Dashboard = () => {
                         )}
                       </div>
 
-                      {resolvedUrl && (
-                        <div className="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200/80 rounded-xl p-2 px-3 text-xs">
-                          <a
-                            href={resolvedUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-indigo-600 hover:text-indigo-700 font-mono truncate flex-1 hover:underline flex items-center gap-1.5"
+                      {file.filepath && (
+                        <div className="flex items-center gap-2 bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs text-slate-600">
+                          <FolderOpen className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          <span className="text-slate-400 font-medium shrink-0">
+                            Path:
+                          </span>
+                          <span
+                            className="font-mono text-slate-700 truncate"
+                            title={file.filepath}
                           >
-                            <span className="truncate">{resolvedUrl}</span>
-                            <ExternalLink className="w-3 h-3 shrink-0" />
-                          </a>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleCopyLink(resolvedUrl, copyKey)}
-                            className={`h-7 px-2 text-[11px] font-semibold rounded-lg shrink-0 cursor-pointer ${
-                              isFileUrlCopied
-                                ? "bg-emerald-600 text-white hover:bg-emerald-700"
-                                : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-100"
-                            }`}
-                          >
-                            {isFileUrlCopied ? (
-                              <>
-                                <Check className="w-3 h-3 mr-1" />
-                                <span>Copied</span>
-                              </>
-                            ) : (
-                              <>
-                                <Copy className="w-3 h-3 mr-1 text-slate-500" />
-                                <span>Copy</span>
-                              </>
-                            )}
-                          </Button>
+                            {file.filepath}
+                          </span>
                         </div>
                       )}
+
+                      <div className="flex items-center justify-end gap-2 pt-1">
+                        <Button
+                          type="button"
+                          onClick={() => setShareTargetFile(file)}
+                          className="h-9 px-3.5 text-xs sm:text-sm font-medium bg-indigo-50 hover:bg-indigo-100 text-indigo-700 cursor-pointer rounded-xl flex items-center gap-1.5 transition-colors shadow-none"
+                        >
+                          <Share2 className="w-4 h-4" />
+                          <span>Share Link</span>
+                        </Button>
+
+                        <Button
+                          type="button"
+                          disabled={isDeletingThis}
+                          onClick={() => DeleteFileFunction(file)}
+                          className="h-9 px-3 text-xs sm:text-sm font-medium bg-rose-50 hover:bg-rose-100 text-rose-700 cursor-pointer rounded-xl flex items-center gap-1.5 transition-colors shadow-none disabled:opacity-60"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                          <span>{isDeletingThis ? "Deleting..." : "Delete"}</span>
+                        </Button>
+                      </div>
                     </CardContent>
                   </Card>
                 );
