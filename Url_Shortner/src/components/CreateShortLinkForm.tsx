@@ -3,12 +3,11 @@ import axios from "axios";
 import { Calendar, Hash, Link2, Plus, Shuffle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { AUTH_URL, SHORT_URL, getErrorMessage } from "@/lib/api";
+import { SHORT_URL, getErrorMessage } from "@/lib/api";
 import { generateRandomSlug } from "@/lib/utils";
 
 interface CreateShortLinkFormProps {
   initialUrl?: string;
-  storedFilepath?: string | null;
   submitLabel?: string;
   onSuccess: () => void;
   onAlert: (status: boolean, title: string, desc: string) => void;
@@ -17,7 +16,6 @@ interface CreateShortLinkFormProps {
 
 export function CreateShortLinkForm({
   initialUrl = "",
-  storedFilepath = null,
   submitLabel = "Create Short Link",
   onSuccess,
   onAlert,
@@ -45,15 +43,6 @@ export function CreateShortLinkForm({
 
   const handleGenerateRandomSlug = () => {
     setLinkData((prev) => ({ ...prev, slug: generateRandomSlug(8) }));
-  };
-
-  const handleFillFromStoredPath = () => {
-    if (!storedFilepath) return;
-    const trimmed = storedFilepath.trim();
-    const candidateUrl = /^https?:\/\//i.test(trimmed)
-      ? trimmed
-      : `${AUTH_URL}/${trimmed.replace(/^\/+/, "")}`;
-    handleUrlChange(candidateUrl);
   };
 
   async function handleSubmit() {
@@ -108,21 +97,10 @@ export function CreateShortLinkForm({
     >
       {/* Long URL */}
       <div className="space-y-1.5">
-        <div className="flex items-center justify-between gap-2">
-          <label className="text-xs sm:text-sm font-semibold text-slate-700 flex items-center gap-1.5">
-            <Link2 className="w-4 h-4 text-indigo-500" />
-            <span>Destination Long URL</span>
-          </label>
-          {storedFilepath && (
-            <button
-              type="button"
-              onClick={handleFillFromStoredPath}
-              className="text-xs font-medium text-indigo-600 hover:text-indigo-700 hover:underline cursor-pointer transition-colors"
-            >
-              Use file path URL
-            </button>
-          )}
-        </div>
+        <label className="text-xs sm:text-sm font-semibold text-slate-700 flex items-center gap-1.5">
+          <Link2 className="w-4 h-4 text-indigo-500" />
+          <span>Destination Long URL</span>
+        </label>
         <Input
           type="url"
           placeholder="https://example.com/your-destination-link"

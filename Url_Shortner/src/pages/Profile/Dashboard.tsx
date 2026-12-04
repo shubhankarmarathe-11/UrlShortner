@@ -29,7 +29,6 @@ import {
   FileCode2,
   HardDrive,
   Share2,
-  FolderOpen,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect, useRef } from "react";
@@ -587,28 +586,13 @@ const Dashboard = () => {
               </div>
             </div>
 
-            {shareTargetFile.filepath && (
-              <div className="mb-5 rounded-xl bg-slate-50 border border-slate-200/80 px-3.5 py-2.5 flex items-center gap-2 text-xs text-slate-600">
-                <FolderOpen className="w-4 h-4 text-slate-400 shrink-0" />
-                <span className="font-medium text-slate-500 shrink-0">
-                  Stored path:
-                </span>
-                <span className="font-mono text-slate-700 truncate">
-                  {shareTargetFile.filepath}
-                </span>
-              </div>
-            )}
-
             <CreateShortLinkForm
               key={shareTargetFile.id}
               initialUrl={
-                shareTargetFile.url ||
-                (shareTargetFile.filepath &&
-                /^https?:\/\//i.test(shareTargetFile.filepath)
-                  ? shareTargetFile.filepath
-                  : "")
+                shareTargetFile.hasServerId
+                  ? `${(AUTH_URL || window.location.origin).replace(/\/+$/, "")}/api/file/download_file/${encodeURIComponent(shareTargetFile.id)}`
+                  : shareTargetFile.url || ""
               }
-              storedFilepath={shareTargetFile.filepath}
               submitLabel="Create Share Link"
               onAlert={ShowAlert}
               onCancel={() => setShareTargetFile(null)}
@@ -916,10 +900,10 @@ const Dashboard = () => {
           <Card className="bg-white border-sky-100 shadow-sm rounded-2xl p-4 sm:p-5 flex items-center gap-4">
             <div
               className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${authStatus === "verified"
-                  ? "bg-emerald-50 text-emerald-600"
-                  : authStatus === "not verified"
-                    ? "bg-amber-50 text-amber-600"
-                    : "bg-emerald-50 text-emerald-600"
+                ? "bg-emerald-50 text-emerald-600"
+                : authStatus === "not verified"
+                  ? "bg-amber-50 text-amber-600"
+                  : "bg-emerald-50 text-emerald-600"
                 }`}
             >
               {authStatus === "not verified" ? (
@@ -934,10 +918,10 @@ const Dashboard = () => {
               </p>
               <h3
                 className={`text-2xl sm:text-3xl font-extrabold mt-0.5 ${authStatus === "verified"
-                    ? "text-emerald-600"
-                    : authStatus === "not verified"
-                      ? "text-amber-600 text-xl sm:text-2xl"
-                      : "text-emerald-600"
+                  ? "text-emerald-600"
+                  : authStatus === "not verified"
+                    ? "text-amber-600 text-xl sm:text-2xl"
+                    : "text-emerald-600"
                   }`}
               >
                 {authStatus === "verified"
@@ -1087,8 +1071,8 @@ const Dashboard = () => {
                           </span>
                           <span
                             className={`text-xs px-2.5 py-0.5 rounded-full font-medium ${isExpired
-                                ? "bg-rose-100 text-rose-700"
-                                : "bg-emerald-100 text-emerald-700"
+                              ? "bg-rose-100 text-rose-700"
+                              : "bg-emerald-100 text-emerald-700"
                               }`}
                           >
                             {isExpired ? "Expired" : "Active"}
@@ -1138,8 +1122,8 @@ const Dashboard = () => {
                             variant="ghost"
                             size="sm"
                             className={`h-8 px-2.5 text-xs font-semibold rounded-lg shrink-0 cursor-pointer transition-all ${isCopied
-                                ? "bg-emerald-600 text-white hover:bg-emerald-700"
-                                : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-100"
+                              ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                              : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-100"
                               }`}
                           >
                             {isCopied ? (
@@ -1378,7 +1362,7 @@ const Dashboard = () => {
                         )}
                       </div>
 
-                      {file.filepath && (
+                      {/* {file.filepath && (
                         <div className="flex items-center gap-2 bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs text-slate-600">
                           <FolderOpen className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                           <span className="text-slate-400 font-medium shrink-0">
@@ -1391,7 +1375,7 @@ const Dashboard = () => {
                             {file.filepath}
                           </span>
                         </div>
-                      )}
+                      )} */}
 
                       <div className="flex items-center justify-end gap-2 pt-1">
                         <Button

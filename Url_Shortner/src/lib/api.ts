@@ -96,6 +96,53 @@ export function decodeJwtPayload<T = any>(token?: string | null): T | null {
 }
 
 /**
+ * Checks whether the user currently has an active authenticated session.
+ */
+export async function checkIsUserLoggedIn(): Promise<boolean> {
+  try {
+    const res = await axios.get(`${AUTH_URL}/api/auth/isloggedin`, {
+      withCredentials: true,
+      timeout: 5000,
+    });
+    if (res.status === 200) {
+      const data = res.data;
+      if (
+        data === false ||
+        data === "false" ||
+        data === "not logged in" ||
+        (typeof data === "object" &&
+          data !== null &&
+          (data as Record<string, unknown>).loggedIn === false)
+      ) {
+        return false;
+      }
+      return true;
+    }
+  } catch (error: unknown) {
+    if (axios.isAxiosError(error)) {
+      if (error.response?.status === 405) {
+        try {
+          const postRes = await axios.post(
+            `${AUTH_URL}/api/auth/isloggedin`,
+            {},
+            { withCredentials: true, timeout: 5000 },
+          );
+          if (postRes.status === 200) return true;
+        } catch {
+          // Fall through to secondary auth status check
+        }
+      }
+      if (error.response?.data === "refresh token expired") {
+        return false;
+      }
+    }
+  }
+
+  const emailAuthStatus = await checkEmailAuthenticationStatus();
+  return emailAuthStatus === "verified" || emailAuthStatus === "not verified";
+}
+
+/**
  * Calls /api/users/is_authenticated prefixed with AUTH_URL from env.
  * Returns: "Internal server" | "not verified" | "verified"
  */

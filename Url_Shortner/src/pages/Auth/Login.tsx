@@ -34,7 +34,6 @@ const Login = () => {
   const [showpassword, SetshowPassword] = useState(false);
 
   const SetisLogged = isLoggedIn((state) => state.makeLogged);
-  const SetisLogout = isLoggedIn((state) => state.makeLogout);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
@@ -68,26 +67,6 @@ const Login = () => {
     return () => {
       if (alertTimerRef.current) clearTimeout(alertTimerRef.current);
     };
-  }, []);
-
-  const CheckIsLoggedIn = async () => {
-    try {
-      const res = await axios.get(`${AUTH_URL}/api/auth/isloggedin`, {
-        withCredentials: true,
-      });
-      if (res.status === 200) {
-        SetisLogged();
-        navigate("/dashboard");
-      }
-    } catch (error: any) {
-      if (error?.response?.data === "refresh token expired") {
-        SetisLogout();
-      }
-    }
-  };
-
-  useEffect(() => {
-    CheckIsLoggedIn();
   }, []);
 
   const NotFoundInterceptor = async (google_token: string) => {

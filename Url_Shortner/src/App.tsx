@@ -6,6 +6,7 @@ import Dashboard from "./pages/Profile/Dashboard";
 import { AnalyticsPage } from "./pages/Profile/AnalyticsPage";
 import AuthenticateEmail from "./pages/Auth/AuthenticateEmail";
 import FileUpload from "./pages/Upload/FileUpload";
+import { RedirectIfAuthenticated } from "./components/RedirectIfAuthenticated";
 
 function App() {
   return (
@@ -22,17 +23,17 @@ function App() {
         <Route
           path="/sign-in"
           element={
-            <>
+            <RedirectIfAuthenticated>
               <Login />
-            </>
+            </RedirectIfAuthenticated>
           }
         />
         <Route
           path="/register"
           element={
-            <>
+            <RedirectIfAuthenticated>
               <Signup />
-            </>
+            </RedirectIfAuthenticated>
           }
         />
 
