@@ -21,7 +21,6 @@ import {
   Sparkles,
   Trash2,
   Upload,
-  User,
   XCircle,
 } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -38,7 +37,6 @@ import {
   USERS_STORE,
   clearStoredChunks,
   formatBytes,
-  getPrimaryUser,
   getStoredChunks,
   openUploadDatabase,
   saveChunksToIndexedDB,
@@ -46,7 +44,6 @@ import {
   splitFileIntoChunks,
 } from "@/lib/indexedDbUpload";
 import type {
-  CustomerRecord,
   StoredFileChunk,
 } from "@/lib/indexedDbUpload";
 
@@ -91,7 +88,7 @@ const FileUpload = () => {
 
   const [dbReady, setDbReady] = useState(false);
   const [dbError, setDbError] = useState<string | null>(null);
-  const [primaryUser, setPrimaryUser] = useState<CustomerRecord | null>(null);
+  // const [primaryUser, setPrimaryUser] = useState<CustomerRecord | null>(null);
 
   const [storedChunks, setStoredChunks] = useState<StoredFileChunk[]>([]);
   const [chunkStates, setChunkStates] = useState<
@@ -141,14 +138,12 @@ const FileUpload = () => {
         setDbReady(true);
         setDbError(null);
 
-        const [user, cachedChunks] = await Promise.all([
-          getPrimaryUser(db),
+        const [cachedChunks] = await Promise.all([
           getStoredChunks(db),
         ]);
 
         if (!active) return;
 
-        setPrimaryUser(user);
         setStoredChunks(cachedChunks);
         const initialStates: Record<number, ChunkUploadState> = {};
         cachedChunks.forEach((item) => {
@@ -488,12 +483,12 @@ const FileUpload = () => {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            {primaryUser && (
+            {/* {primaryUser && (
               <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-50/80 border border-indigo-100 text-xs font-medium text-indigo-700">
                 <User className="w-3.5 h-3.5 text-indigo-500" />
                 <span>{primaryUser.name}</span>
               </div>
-            )}
+            )} */}
 
             <Button
               onClick={() => navigate("/dashboard")}
@@ -893,12 +888,12 @@ const FileUpload = () => {
                   </div>
                   <div className="flex items-center justify-between pt-1">
                     <span className="text-slate-500">IDB User (#1)</span>
-                    <span
+                    {/* <span
                       id="username"
                       className="font-semibold text-slate-900 truncate max-w-[160px]"
                     >
                       {primaryUser ? primaryUser.name : "—"}
-                    </span>
+                    </span> */}
                   </div>
                 </div>
               </CardContent>

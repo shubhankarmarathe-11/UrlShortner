@@ -25,23 +25,23 @@ export interface StoredFileChunk {
   filetype?: string;
 }
 
-const DEFAULT_CUSTOMERS: CustomerRecord[] = [
-  {
-    mykey: 1,
-    name: "Shubhankar",
-    email: "shubh@gmail.com",
-  },
-  {
-    mykey: 2,
-    name: "Shubhankar2",
-    email: "shubh2@gmail.com",
-  },
-  {
-    mykey: 3,
-    name: "Shubhankar3",
-    email: "shubh3@gmail.com",
-  },
-];
+// const DEFAULT_CUSTOMERS: CustomerRecord[] = [
+//   {
+//     mykey: 1,
+//     name: "Shubhankar",
+//     email: "shubh@gmail.com",
+//   },
+//   {
+//     mykey: 2,
+//     name: "Shubhankar2",
+//     email: "shubh2@gmail.com",
+//   },
+//   {
+//     mykey: 3,
+//     name: "Shubhankar3",
+//     email: "shubh3@gmail.com",
+//   },
+// ];
 
 export const sleep = (ms: number): Promise<void> =>
   new Promise((resolve) => setTimeout(resolve, ms));
@@ -91,21 +91,21 @@ export function openUploadDatabase(): Promise<IDBDatabase> {
     request.onerror = () => {
       reject(
         request.error ||
-          new Error("Permission to use IndexedDB was denied or failed."),
+        new Error("Permission to use IndexedDB was denied or failed."),
       );
     };
 
     request.onupgradeneeded = (event) => {
       const db = (event.target as IDBOpenDBRequest).result;
 
-      if (!db.objectStoreNames.contains(USERS_STORE)) {
-        const objectStore = db.createObjectStore(USERS_STORE, {
-          keyPath: "mykey",
-        });
-        DEFAULT_CUSTOMERS.forEach((customer) => {
-          objectStore.add(customer);
-        });
-      }
+      // if (!db.objectStoreNames.contains(USERS_STORE)) {
+      //   const objectStore = db.createObjectStore(USERS_STORE, {
+      //     keyPath: "mykey",
+      //   });
+      //   DEFAULT_CUSTOMERS.forEach((customer) => {
+      //     objectStore.add(customer);
+      //   });
+      // }
 
       if (!db.objectStoreNames.contains(CHUNKS_STORE)) {
         db.createObjectStore(CHUNKS_STORE, {
@@ -120,28 +120,28 @@ export function openUploadDatabase(): Promise<IDBDatabase> {
   });
 }
 
-export function getPrimaryUser(
-  db: IDBDatabase,
-): Promise<CustomerRecord | null> {
-  return new Promise((resolve) => {
-    if (!db.objectStoreNames.contains(USERS_STORE)) {
-      resolve(null);
-      return;
-    }
+// export function getPrimaryUser(
+//   db: IDBDatabase,
+// ): Promise<CustomerRecord | null> {
+//   return new Promise((resolve) => {
+//     if (!db.objectStoreNames.contains(USERS_STORE)) {
+//       resolve(null);
+//       return;
+//     }
 
-    const transaction = db.transaction(USERS_STORE, "readonly");
-    const store = transaction.objectStore(USERS_STORE);
-    const getRequest = store.get(1);
+//     const transaction = db.transaction(USERS_STORE, "readonly");
+//     const store = transaction.objectStore(USERS_STORE);
+//     const getRequest = store.get(1);
 
-    getRequest.onsuccess = () => {
-      resolve((getRequest.result as CustomerRecord | undefined) ?? null);
-    };
+//     getRequest.onsuccess = () => {
+//       resolve((getRequest.result as CustomerRecord | undefined) ?? null);
+//     };
 
-    getRequest.onerror = () => {
-      resolve(null);
-    };
-  });
-}
+//     getRequest.onerror = () => {
+//       resolve(null);
+//     };
+//   });
+// }
 
 export function saveChunksToIndexedDB(
   db: IDBDatabase,
@@ -180,7 +180,7 @@ export function saveChunksToIndexedDB(
     transaction.onerror = () => {
       reject(
         transaction.error ||
-          new Error("Failed to save chunks in IndexedDB."),
+        new Error("Failed to save chunks in IndexedDB."),
       );
     };
   });
@@ -206,7 +206,7 @@ export function getStoredChunks(db: IDBDatabase): Promise<StoredFileChunk[]> {
     getRequest.onerror = () => {
       reject(
         getRequest.error ||
-          new Error("Failed to read chunks from IndexedDB."),
+        new Error("Failed to read chunks from IndexedDB."),
       );
     };
   });
@@ -226,7 +226,7 @@ export function clearStoredChunks(db: IDBDatabase): Promise<void> {
     clearRequest.onerror = () => {
       reject(
         clearRequest.error ||
-          new Error("Failed to clear chunks from IndexedDB."),
+        new Error("Failed to clear chunks from IndexedDB."),
       );
     };
 
@@ -237,7 +237,7 @@ export function clearStoredChunks(db: IDBDatabase): Promise<void> {
     transaction.onerror = () => {
       reject(
         transaction.error ||
-          new Error("Failed to clear chunks from IndexedDB."),
+        new Error("Failed to clear chunks from IndexedDB."),
       );
     };
   });
