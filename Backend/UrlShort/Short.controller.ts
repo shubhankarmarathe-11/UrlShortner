@@ -56,7 +56,22 @@ export async function GetLinksController(req: Request, res: Response) {
     if (FetchAllLinks.mess == "Data not Found")
       return res.status(404).send("no data available");
 
-    return res.status(200).send({ data: FetchAllLinks.data });
+    const sanitizedLinks = Array.isArray(FetchAllLinks.data)
+      ? FetchAllLinks.data.map((doc: any) => {
+          const item =
+            typeof doc.toObject === "function" ? doc.toObject() : { ...doc };
+          if (
+            typeof item.LongUrl === "string" &&
+            /\/api\/file\/download_file\//i.test(item.LongUrl)
+          ) {
+            item.LongUrl = "protected-file-share";
+            item.isProtectedFile = true;
+          }
+          return item;
+        })
+      : FetchAllLinks.data;
+
+    return res.status(200).send({ data: sanitizedLinks });
   } catch (error) {
     console.error(error);
     return res.status(500).send("server error please try again");
@@ -109,7 +124,8 @@ export async function RedirectController(req: Request, res: Response) {
     if (UpdateIt.status == false)
       return res.status(500).send("server error please try again");
 
-    return res.status(200).redirect(String(req.LongURL));
+    // res.setHeader("X-Custom-Header", "my-value");
+    return res.status(302).redirect(String(req.LongURL));
   } catch (error) {
     console.error(error);
     return res.status(500).send("server error please try again");

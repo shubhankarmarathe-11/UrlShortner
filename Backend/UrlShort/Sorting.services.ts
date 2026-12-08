@@ -54,13 +54,13 @@ export async function EntryService({
 
     const remainingSeconds = Math.floor((exdatetime - current) / 1000);
 
-    await RedisCli.hset(`${userId}:${slug}`, {
+    await RedisCli.hset(`${slug}`, {
       link_id: InsetDoc.insertedId,
       analytics_id: analytics.insertedId,
       longlink: longlink,
     });
 
-    await RedisCli.expire(`${userId}:${slug}`, remainingSeconds);
+    await RedisCli.expire(`${slug}`, remainingSeconds);
 
     return { status: true, mess: "Data inserted" };
   } catch (error) {

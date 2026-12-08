@@ -48,8 +48,9 @@ SortingRoute.get(
   FetchAnalyticsController,
 );
 
+// redirect url
 SortingRoute.get(
-  "/api/redirect/:userid/:slug",
+  "/r/:slug",
   RedirectMiddleware,
   RedirectController,
 );

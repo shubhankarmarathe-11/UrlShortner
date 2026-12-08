@@ -58,9 +58,9 @@ export async function RedirectMiddleware(
   Next: NextFunction,
 ) {
   try {
-    let { slug, userid } = req.params;
+    let { slug } = req.params;
 
-    const FindLongUrl = await RedisCli.hgetall(`${userid}:${slug}`);
+    const FindLongUrl = await RedisCli.hgetall(`${slug}`);
 
     if (FindLongUrl == null) {
       const Fetch = await FetchDataWithSlug({ slug: String(slug) });
@@ -75,7 +75,7 @@ export async function RedirectMiddleware(
       req.analytics_id = Fetch.data?.LinkAnalytics;
       req.LongURL = Fetch.data?.LongUrl;
 
-      await RedisCli.hset(`${userid}:${slug}`, {
+      await RedisCli.hset(`${slug}`, {
         link_id: Fetch.data?._id,
         analytics_id: Fetch.data?.LinkAnalytics,
         longlink: Fetch.data?.LongUrl,
@@ -86,7 +86,7 @@ export async function RedirectMiddleware(
 
       const remainingSeconds = Math.floor((exdatetime - current) / 1000);
 
-      await RedisCli.expire(`${userid}:${slug}`, remainingSeconds);
+      await RedisCli.expire(`${slug}`, remainingSeconds);
 
       Next();
     }

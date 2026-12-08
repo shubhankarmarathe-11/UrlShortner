@@ -1,6 +1,6 @@
 import { useState } from "react";
 import axios from "axios";
-import { Calendar, Hash, Link2, Plus, Shuffle } from "lucide-react";
+import { Calendar, Hash, Link2, Lock, Plus, Shuffle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SHORT_URL, getErrorMessage } from "@/lib/api";
@@ -8,6 +8,7 @@ import { generateRandomSlug } from "@/lib/utils";
 
 interface CreateShortLinkFormProps {
   initialUrl?: string;
+  hideLongUrl?: boolean;
   submitLabel?: string;
   onSuccess: () => void;
   onAlert: (status: boolean, title: string, desc: string) => void;
@@ -16,6 +17,7 @@ interface CreateShortLinkFormProps {
 
 export function CreateShortLinkForm({
   initialUrl = "",
+  hideLongUrl = false,
   submitLabel = "Create Short Link",
   onSuccess,
   onAlert,
@@ -26,7 +28,7 @@ export function CreateShortLinkForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [linkData, setLinkData] = useState(() => ({
     longlink: initialUrl,
-    slug: initialUrl ? generateRandomSlug(8) : "",
+    slug: initialUrl ? generateRandomSlug() : "",
     datetime: "",
   }));
 
@@ -36,13 +38,13 @@ export function CreateShortLinkForm({
       return {
         ...prev,
         longlink: newUrl,
-        slug: shouldAutoGenerate ? generateRandomSlug(8) : prev.slug,
+        slug: shouldAutoGenerate ? generateRandomSlug() : prev.slug,
       };
     });
   };
 
   const handleGenerateRandomSlug = () => {
-    setLinkData((prev) => ({ ...prev, slug: generateRandomSlug(8) }));
+    setLinkData((prev) => ({ ...prev, slug: generateRandomSlug() }));
   };
 
   async function handleSubmit() {
@@ -95,21 +97,31 @@ export function CreateShortLinkForm({
       }}
       className="space-y-5"
     >
-      {/* Long URL */}
-      <div className="space-y-1.5">
-        <label className="text-xs sm:text-sm font-semibold text-slate-700 flex items-center gap-1.5">
-          <Link2 className="w-4 h-4 text-indigo-500" />
-          <span>Destination Long URL</span>
-        </label>
-        <Input
-          type="url"
-          placeholder="https://example.com/your-destination-link"
-          value={linkData.longlink}
-          onChange={(e) => handleUrlChange(e.target.value)}
-          className="h-12 px-4 text-sm bg-white border-slate-200 rounded-xl focus-visible:ring-2 focus-visible:ring-indigo-500/20 focus-visible:border-indigo-500 transition-all"
-          required={true}
-        />
-      </div>
+      {/* Long URL (hidden when sharing an uploaded file so real URL is not exposed) */}
+      {hideLongUrl ? (
+        <div className="rounded-xl bg-indigo-50/70 border border-indigo-100 px-3.5 py-2.5 flex items-center gap-2 text-xs font-medium text-indigo-700">
+          <Lock className="w-4 h-4 text-indigo-500 shrink-0" />
+          <span>
+            Target file download link is protected and hidden from the URL
+            shortener.
+          </span>
+        </div>
+      ) : (
+        <div className="space-y-1.5">
+          <label className="text-xs sm:text-sm font-semibold text-slate-700 flex items-center gap-1.5">
+            <Link2 className="w-4 h-4 text-indigo-500" />
+            <span>Destination Long URL</span>
+          </label>
+          <Input
+            type="url"
+            placeholder="https://example.com/your-destination-link"
+            value={linkData.longlink}
+            onChange={(e) => handleUrlChange(e.target.value)}
+            className="h-12 px-4 text-sm bg-white border-slate-200 rounded-xl focus-visible:ring-2 focus-visible:ring-indigo-500/20 focus-visible:border-indigo-500 transition-all"
+            required={true}
+          />
+        </div>
+      )}
 
       {/* Slug & Date Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
@@ -176,9 +188,8 @@ export function CreateShortLinkForm({
       </div>
 
       <div
-        className={`flex flex-wrap items-center gap-2.5 ${
-          onCancel ? "justify-end pt-1" : "justify-start"
-        }`}
+        className={`flex flex-wrap items-center gap-2.5 ${onCancel ? "justify-end pt-1" : "justify-start"
+          }`}
       >
         {onCancel && (
           <Button

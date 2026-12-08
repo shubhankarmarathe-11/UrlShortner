@@ -511,14 +511,23 @@ const Dashboard = () => {
     );
   }
 
+  const isProtectedFileLink = (item: {
+    LongUrl?: string | null;
+    isProtectedFile?: boolean;
+  }) =>
+    item.isProtectedFile === true ||
+    item.LongUrl === "protected-file-share" ||
+    (typeof item.LongUrl === "string" &&
+      /\/api\/file\/download_file\//i.test(item.LongUrl));
+
   // Filter links by search query
   const filteredLinks = FetchedLinks.filter((item: any) => {
     if (!searchQuery.trim()) return true;
     const q = searchQuery.toLowerCase();
-    return (
-      item.Slug?.toLowerCase().includes(q) ||
-      item.LongUrl?.toLowerCase().includes(q)
-    );
+    const matchesSlug = item.Slug?.toLowerCase().includes(q);
+    const matchesLongUrl =
+      !isProtectedFileLink(item) && item.LongUrl?.toLowerCase().includes(q);
+    return matchesSlug || matchesLongUrl;
   });
 
   // Filter uploaded files by search query
@@ -588,6 +597,7 @@ const Dashboard = () => {
 
             <CreateShortLinkForm
               key={shareTargetFile.id}
+              hideLongUrl={true}
               initialUrl={
                 shareTargetFile.hasServerId
                   ? `${(AUTH_URL || window.location.origin).replace(/\/+$/, "")}/api/file/download_file/${encodeURIComponent(shareTargetFile.id)}`
@@ -1051,7 +1061,7 @@ const Dashboard = () => {
               </div>
             ) : (
               filteredLinks.map((data: any) => {
-                const shortUrl = `${HOST_URL}/${REDIRECT_URL}/${data.UserId}/${data.Slug}`;
+                const shortUrl = `${HOST_URL}/${REDIRECT_URL}/${data.Slug}`;
                 const isCopied = copiedId === data._id;
                 const isExpired =
                   new Date(data.expireAt).getTime() < Date.now();
@@ -1093,17 +1103,26 @@ const Dashboard = () => {
                         <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
                           Target Destination
                         </span>
-                        <div className="flex items-center gap-2 text-sm text-slate-600">
-                          <a
-                            href={data.LongUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="truncate hover:text-indigo-600 hover:underline flex items-center gap-1 max-w-full"
-                          >
-                            <span className="truncate">{data.LongUrl}</span>
-                            <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-70" />
-                          </a>
-                        </div>
+                        {isProtectedFileLink(data) ? (
+                          <div className="flex items-center">
+                            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-700 bg-indigo-50 border border-indigo-100 px-2.5 py-1 rounded-lg">
+                              <Lock className="w-3.5 h-3.5 shrink-0" />
+                              <span>Protected File Share (URL hidden)</span>
+                            </span>
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-2 text-sm text-slate-600">
+                            <a
+                              href={data.LongUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="truncate hover:text-indigo-600 hover:underline flex items-center gap-1 max-w-full"
+                            >
+                              <span className="truncate">{data.LongUrl}</span>
+                              <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-70" />
+                            </a>
+                          </div>
+                        )}
                       </div>
 
                       {/* Bottom Row: Short URL Box & Action Buttons */}
