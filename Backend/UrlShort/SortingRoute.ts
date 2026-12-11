@@ -9,6 +9,7 @@ import {
   RedirectController,
   FetchAnalyticsController,
   DeleteLinkController,
+  RedirectFileController
 } from "./Short.controller.js";
 
 import type { NextFunction, Request, Response } from "express";
@@ -48,12 +49,18 @@ SortingRoute.get(
   FetchAnalyticsController,
 );
 
-// redirect url
+// redirect link url
 SortingRoute.get(
   "/r/:slug",
   RedirectMiddleware,
   RedirectController,
 );
+
+SortingRoute.get(
+  "/r/f/:slug",
+  RedirectMiddleware,
+  RedirectFileController
+)
 
 SortingRoute.delete(
   "/api/short/link/:link_id",

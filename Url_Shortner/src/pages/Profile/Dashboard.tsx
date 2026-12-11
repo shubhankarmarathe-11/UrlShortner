@@ -1061,7 +1061,15 @@ const Dashboard = () => {
               </div>
             ) : (
               filteredLinks.map((data: any) => {
-                const shortUrl = `${HOST_URL}/${REDIRECT_URL}/${data.Slug}`;
+                const cleanHost = HOST_URL.replace(/\/+$/, "");
+                const cleanRedirect = REDIRECT_URL.replace(/^\/+|\/+$/g, "");
+                const redirectBase = cleanRedirect
+                  ? `${cleanHost}/${cleanRedirect}`
+                  : cleanHost;
+                const isFileLink = isProtectedFileLink(data);
+                const shortUrl = isFileLink
+                  ? `${redirectBase}/f/${data.Slug}`
+                  : `${redirectBase}/${data.Slug}`;
                 const isCopied = copiedId === data._id;
                 const isExpired =
                   new Date(data.expireAt).getTime() < Date.now();
@@ -1103,7 +1111,7 @@ const Dashboard = () => {
                         <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
                           Target Destination
                         </span>
-                        {isProtectedFileLink(data) ? (
+                        {isFileLink ? (
                           <div className="flex items-center">
                             <span className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-700 bg-indigo-50 border border-indigo-100 px-2.5 py-1 rounded-lg">
                               <Lock className="w-3.5 h-3.5 shrink-0" />

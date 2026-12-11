@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import {
   AlertCircle,
   ArrowLeft,
+  ArrowRight,
   CheckCircle2,
   CloudUpload,
   Database,
@@ -17,6 +18,7 @@ import {
   Link2,
   Loader2,
   RefreshCw,
+  Share2,
   ShieldCheck,
   Sparkles,
   Trash2,
@@ -28,13 +30,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   CHUNK_SIZE_BYTES,
-  CHUNKS_STORE,
-  DB_NAME,
-  DB_VERSION,
   FILE_UPLOAD_ENDPOINT,
   MAX_FILE_SIZE_BYTES,
   UPLOAD_CHUNK_DELAY_MS,
-  USERS_STORE,
   clearStoredChunks,
   formatBytes,
   getStoredChunks,
@@ -88,7 +86,6 @@ const FileUpload = () => {
 
   const [dbReady, setDbReady] = useState(false);
   const [dbError, setDbError] = useState<string | null>(null);
-  // const [primaryUser, setPrimaryUser] = useState<CustomerRecord | null>(null);
 
   const [storedChunks, setStoredChunks] = useState<StoredFileChunk[]>([]);
   const [chunkStates, setChunkStates] = useState<
@@ -155,7 +152,7 @@ const FileUpload = () => {
         const message =
           err instanceof Error
             ? err.message
-            : "Could not initialize IndexedDB.";
+            : "Could not initialize local browser storage.";
         setDbError(message);
       }
     }
@@ -214,16 +211,16 @@ const FileUpload = () => {
       setChunkStates(initialStates);
       showToast(
         "default",
-        "Chunks Saved to IndexedDB",
-        `Split "${file.name}" into ${savedRecords.length} chunk${savedRecords.length === 1 ? "" : "s"} and cached locally.`,
+        "File Ready to Upload",
+        `"${file.name}" was prepared in ${savedRecords.length} part${savedRecords.length === 1 ? "" : "s"} and is ready to upload.`,
       );
     } catch (err) {
       const msg =
         err instanceof Error
           ? err.message
-          : "Failed to store file chunks in IndexedDB.";
+          : "Failed to prepare file for upload.";
       setSelectionError(msg);
-      showToast("destructive", "IndexedDB Write Failed", msg);
+      showToast("destructive", "Preparation Failed", msg);
     } finally {
       setIsChunking(false);
     }
@@ -272,14 +269,14 @@ const FileUpload = () => {
       setSelectionError(null);
       showToast(
         "default",
-        "IndexedDB Cleared",
-        "All cached file chunks have been removed.",
+        "Staged File Cleared",
+        "Prepared file data has been removed from your browser.",
       );
     } catch (err) {
       showToast(
         "destructive",
         "Clear Failed",
-        err instanceof Error ? err.message : "Could not clear IndexedDB.",
+        err instanceof Error ? err.message : "Could not clear staged file.",
       );
     }
   };
@@ -296,8 +293,8 @@ const FileUpload = () => {
     } catch (err) {
       showToast(
         "destructive",
-        "IndexedDB Error",
-        err instanceof Error ? err.message : "Unable to read chunks.",
+        "Browser Storage Error",
+        err instanceof Error ? err.message : "Unable to read staged file.",
       );
       return;
     }
@@ -305,8 +302,8 @@ const FileUpload = () => {
     if (chunksToUpload.length === 0) {
       showToast(
         "destructive",
-        "No File Cached",
-        "Select a file (up to 50 MB) first so chunks are staged in IndexedDB.",
+        "No File Selected",
+        "Select a file (up to 50 MB) first to prepare it for upload.",
       );
       return;
     }
@@ -319,7 +316,7 @@ const FileUpload = () => {
       showToast(
         "destructive",
         "File Exceeds 50 MB Limit",
-        "Cached file exceeds the 50 MB upload cap. Please select a smaller file.",
+        "Selected file exceeds the 50 MB upload cap. Please choose a smaller file.",
       );
       return;
     }
@@ -390,20 +387,20 @@ const FileUpload = () => {
       showToast(
         "default",
         "Upload Complete",
-        `Successfully uploaded "${chunksToUpload[0].filename}" in ${chunksToUpload.length} chunk${chunksToUpload.length === 1 ? "" : "s"}.`,
+        `"${chunksToUpload[0].filename}" is uploaded! Open your Dashboard to create a protected short link.`,
       );
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") {
         showToast(
           "destructive",
           "Upload Cancelled",
-          "The chunked upload was stopped. Chunks remain cached in IndexedDB.",
+          "Upload was stopped. Your file remains staged in your browser.",
         );
       } else {
         const message =
           err instanceof Error
             ? err.message
-            : "An error occurred while uploading chunks.";
+            : "An error occurred while uploading the file.";
         setSelectionError(message);
         showToast("destructive", "Upload Failed", message);
       }
@@ -477,19 +474,12 @@ const FileUpload = () => {
                 UrlShortner
               </span>
               <span className="text-[10px] text-slate-400 font-medium hidden sm:inline -mt-0.5">
-                Chunked File Upload
+                Upload &amp; Share Files
               </span>
             </div>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            {/* {primaryUser && (
-              <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-50/80 border border-indigo-100 text-xs font-medium text-indigo-700">
-                <User className="w-3.5 h-3.5 text-indigo-500" />
-                <span>{primaryUser.name}</span>
-              </div>
-            )} */}
-
             <Button
               onClick={() => navigate("/dashboard")}
               variant="outline"
@@ -508,26 +498,24 @@ const FileUpload = () => {
         <section className="flex flex-col items-center text-center max-w-3xl mx-auto">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs sm:text-sm font-medium mb-4 shadow-xs">
             <Sparkles className="w-4 h-4 text-indigo-500" />
-            <span>IndexedDB Staged • 5 MB Chunks • 50 MB Max Limit</span>
+            <span>Up to 50 MB • Protected Short Links • Click Analytics</span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-slate-900 leading-tight">
-            Reliable{" "}
+            Upload Files to{" "}
             <span className="bg-gradient-to-r from-indigo-600 via-indigo-500 to-sky-500 bg-clip-text text-transparent">
-              Chunked File Upload
+              Share via Short Links
             </span>
           </h1>
           <p className="mt-3 text-sm sm:text-base text-slate-600 max-w-2xl leading-relaxed">
-            Select any file up to 50 MB. It is sliced into 5 MB chunks, persisted
-            locally in IndexedDB, and streamed sequentially to the server with{" "}
-            <code className="px-1.5 py-0.5 rounded bg-slate-100 text-indigo-700 text-xs font-mono">
-              fetch
-            </code>
-            .
+            Upload any document, image, video, or archive up to 50 MB. Once
+            uploaded, head to your Dashboard to generate a custom, expiring
+            short link with click tracking — without exposing your real file
+            URL.
           </p>
         </section>
 
-        {/* IndexedDB Connection Error */}
+        {/* Browser Storage Error */}
         {dbError && (
           <Alert
             variant="destructive"
@@ -536,7 +524,7 @@ const FileUpload = () => {
             <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
             <div>
               <AlertTitle className="text-sm font-bold text-rose-900">
-                IndexedDB Unavailable
+                Browser Storage Unavailable
               </AlertTitle>
               <AlertDescription className="text-xs text-rose-700 mt-0.5">
                 {dbError}
@@ -605,32 +593,32 @@ const FileUpload = () => {
                   <div className="space-y-1.5">
                     <h2 className="text-lg sm:text-xl font-bold text-slate-900">
                       {isChunking
-                        ? "Slicing & caching chunks in IndexedDB..."
+                        ? "Preparing your file for upload..."
                         : isDragging
-                          ? "Drop your file to cache chunks"
-                          : "Drag & drop your file here"}
+                          ? "Drop your file here"
+                          : "Drag & drop a file to share"}
                     </h2>
                     <p className="text-xs sm:text-sm text-slate-500">
                       or{" "}
                       <span className="font-semibold text-indigo-600 underline underline-offset-4">
                         browse from your device
                       </span>{" "}
-                      to stage chunks locally
+                      — safely staged in your browser before uploading
                     </p>
                   </div>
 
                   <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
                     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 shadow-2xs">
                       <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-                      Max 50 MB
+                      Up to 50 MB
                     </span>
                     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 shadow-2xs">
-                      <Layers className="w-3.5 h-3.5 text-indigo-500" />5 MB per
-                      chunk
+                      <Layers className="w-3.5 h-3.5 text-indigo-500" />
+                      Reliable 5 MB Chunks
                     </span>
                     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 shadow-2xs">
-                      <Database className="w-3.5 h-3.5 text-sky-500" />
-                      IndexedDB Cached
+                      <Share2 className="w-3.5 h-3.5 text-sky-500" />
+                      Ready for Short Links
                     </span>
                   </div>
                 </div>
@@ -667,12 +655,12 @@ const FileUpload = () => {
                           </span>
                           <span>•</span>
                           <span>
-                            {storedChunks.length} chunk
+                            {storedChunks.length} part
                             {storedChunks.length === 1 ? "" : "s"}
                           </span>
                           <span>•</span>
                           <span className="text-indigo-600 font-medium">
-                            Stored in {CHUNKS_STORE}
+                            {uploadCompleted ? "Uploaded" : "Staged in browser"}
                           </span>
                         </div>
                       </div>
@@ -726,13 +714,13 @@ const FileUpload = () => {
                     <div className="flex items-center justify-between text-xs font-semibold">
                       <span className="text-slate-600">
                         {isUploading && currentUploadingIndex !== null
-                          ? `Uploading chunk ${currentUploadingIndex + 1} of ${storedChunks.length}...`
+                          ? `Uploading part ${currentUploadingIndex + 1} of ${storedChunks.length}...`
                           : uploadCompleted
-                            ? "All chunks transferred successfully"
-                            : "Ready to upload from IndexedDB"}
+                            ? "Upload complete! Ready to share via short link"
+                            : "Prepared in browser — click Upload File to save"}
                       </span>
                       <span className="text-indigo-600 tabular-nums">
-                        {uploadedCount}/{storedChunks.length} chunks (
+                        {uploadedCount}/{storedChunks.length} parts (
                         {progressPercent}%)
                       </span>
                     </div>
@@ -748,14 +736,37 @@ const FileUpload = () => {
                     </div>
                   </div>
 
+                  {uploadCompleted && (
+                    <div className="rounded-xl bg-emerald-50/80 border border-emerald-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="space-y-0.5">
+                        <p className="text-xs sm:text-sm font-bold text-emerald-900">
+                          Your file is saved and ready to share
+                        </p>
+                        <p className="text-xs text-emerald-700">
+                          Go to your Dashboard and click Share Link on this file
+                          to create a protected short URL.
+                        </p>
+                      </div>
+                      <Button
+                        type="button"
+                        onClick={() => navigate("/dashboard")}
+                        className="h-9.5 px-4 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shrink-0 cursor-pointer flex items-center gap-1.5"
+                      >
+                        <Share2 className="w-3.5 h-3.5" />
+                        <span>Create Share Link</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Button>
+                    </div>
+                  )}
+
                   {/* Per-Chunk Status Grid */}
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between">
                       <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                        IndexedDB Chunk Queue
+                        Transfer Parts
                       </p>
                       <span className="text-[11px] text-slate-400">
-                        {UPLOAD_CHUNK_DELAY_MS}ms interval via fetch
+                        5 MB resilient upload
                       </span>
                     </div>
 
@@ -781,7 +792,7 @@ const FileUpload = () => {
                               </span>
                               <div className="truncate">
                                 <p className="font-semibold truncate">
-                                  Chunk #{item.filechunknumber}
+                                  Part #{item.filechunknumber + 1}
                                 </p>
                                 <p className="text-[11px] opacity-75">
                                   {formatBytes(item.chunk.size)}
@@ -794,14 +805,16 @@ const FileUpload = () => {
                                 <>
                                   <Loader2 className="w-3.5 h-3.5 animate-spin text-indigo-600" />
                                   <span className="text-indigo-600">
-                                    Sending
+                                    Uploading
                                   </span>
                                 </>
                               )}
                               {status === "uploaded" && (
                                 <>
                                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                                  <span className="text-emerald-700">Sent</span>
+                                  <span className="text-emerald-700">
+                                    Uploaded
+                                  </span>
                                 </>
                               )}
                               {status === "failed" && (
@@ -813,7 +826,7 @@ const FileUpload = () => {
                               {status === "cached" && (
                                 <>
                                   <Database className="w-3.5 h-3.5 text-sky-600" />
-                                  <span className="text-slate-600">Cached</span>
+                                  <span className="text-slate-600">Queued</span>
                                 </>
                               )}
                             </span>
@@ -827,9 +840,9 @@ const FileUpload = () => {
             )}
           </div>
 
-          {/* Right Column: IndexedDB Inspector & Pipeline Overview */}
+          {/* Right Column: Upload Summary & Sharing Workflow */}
           <div className="space-y-6">
-            {/* IndexedDB Inspector */}
+            {/* Upload Readiness Card */}
             <Card className="bg-white border-sky-100 shadow-md shadow-slate-200/40 rounded-2xl py-0 overflow-hidden">
               <CardContent className="p-5 sm:p-6 space-y-4">
                 <div className="flex items-center justify-between">
@@ -839,10 +852,10 @@ const FileUpload = () => {
                     </div>
                     <div>
                       <h3 className="text-sm font-bold text-slate-900">
-                        IndexedDB Storage
+                        Browser Upload Staging
                       </h3>
                       <p className="text-[11px] text-slate-500">
-                        {DB_NAME} (v{DB_VERSION})
+                        Local offline-safe cache
                       </p>
                     </div>
                   </div>
@@ -857,55 +870,46 @@ const FileUpload = () => {
                       className={`w-1.5 h-1.5 rounded-full ${dbReady ? "bg-emerald-500" : "bg-amber-500 animate-pulse"
                         }`}
                     />
-                    {dbReady ? "Connected" : "Opening"}
+                    {dbReady ? "Ready" : "Preparing"}
                   </span>
                 </div>
 
                 <div className="space-y-2.5 pt-1 text-xs">
                   <div className="flex items-center justify-between py-2 border-b border-slate-100">
-                    <span className="text-slate-500">Object Stores</span>
-                    <span className="font-mono font-semibold text-slate-800">
-                      {USERS_STORE}, {CHUNKS_STORE}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between py-2 border-b border-slate-100">
-                    <span className="text-slate-500">Cached Chunks</span>
+                    <span className="text-slate-500">Staged Parts</span>
                     <span className="font-semibold text-slate-900">
                       {storedChunks.length}
                     </span>
                   </div>
                   <div className="flex items-center justify-between py-2 border-b border-slate-100">
-                    <span className="text-slate-500">Cached Size</span>
+                    <span className="text-slate-500">Staged File Size</span>
                     <span className="font-semibold text-slate-900">
                       {formatBytes(totalBytes)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between py-2 border-b border-slate-100">
-                    <span className="text-slate-500">Max Selection</span>
+                    <span className="text-slate-500">Max File Limit</span>
                     <span className="font-semibold text-indigo-600">
                       50 MB ({formatBytes(MAX_FILE_SIZE_BYTES)})
                     </span>
                   </div>
                   <div className="flex items-center justify-between pt-1">
-                    <span className="text-slate-500">IDB User (#1)</span>
-                    {/* <span
-                      id="username"
-                      className="font-semibold text-slate-900 truncate max-w-[160px]"
-                    >
-                      {primaryUser ? primaryUser.name : "—"}
-                    </span> */}
+                    <span className="text-slate-500">After Upload</span>
+                    <span className="font-semibold text-slate-900">
+                      Share via Short Link
+                    </span>
                   </div>
                 </div>
               </CardContent>
             </Card>
 
-            {/* Upload Pipeline Architecture Card */}
+            {/* Upload & Share Workflow Card */}
             <Card className="bg-gradient-to-br from-indigo-950 via-indigo-900 to-slate-900 text-white border-0 shadow-xl rounded-2xl py-0 overflow-hidden relative">
               <div className="absolute top-0 right-0 -mr-10 -mt-10 w-36 h-36 rounded-full bg-sky-500/20 blur-2xl pointer-events-none" />
               <CardContent className="p-5 sm:p-6 space-y-4 relative z-10">
                 <h3 className="text-sm font-bold tracking-tight flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-sky-400" />
-                  <span>Upload Workflow</span>
+                  <span>How File Sharing Works</span>
                 </h3>
 
                 <ol className="space-y-3 text-xs text-slate-300">
@@ -914,8 +918,9 @@ const FileUpload = () => {
                       1
                     </span>
                     <span>
-                      Validates selected file is non-empty and within the{" "}
-                      <strong className="text-white">50 MB</strong> limit.
+                      Select any file up to{" "}
+                      <strong className="text-white">50 MB</strong> — it is
+                      safely staged in your browser before transfer.
                     </span>
                   </li>
                   <li className="flex items-start gap-2.5">
@@ -923,10 +928,9 @@ const FileUpload = () => {
                       2
                     </span>
                     <span>
-                      Slices the file into{" "}
-                      <strong className="text-white">5 MB</strong> Blob chunks
-                      and saves them in{" "}
-                      <code className="text-sky-300">{CHUNKS_STORE}</code>.
+                      Your file uploads in reliable{" "}
+                      <strong className="text-white">5 MB parts</strong> so
+                      larger files transfer smoothly.
                     </span>
                   </li>
                   <li className="flex items-start gap-2.5">
@@ -934,16 +938,23 @@ const FileUpload = () => {
                       3
                     </span>
                     <span>
-                      Reads chunks from IndexedDB and sends each via{" "}
-                      <code className="text-sky-300">fetch</code>{" "}
-                      <code className="text-sky-300">FormData</code> to{" "}
-                      <code className="text-sky-300 break-all">
-                        /api/file/upload_file
-                      </code>
-                      .
+                      Open your <strong className="text-white">Dashboard</strong>{" "}
+                      and click <strong className="text-white">Share Link</strong>{" "}
+                      to generate a custom, expiring short URL that keeps the
+                      real download link hidden.
                     </span>
                   </li>
                 </ol>
+
+                <Button
+                  type="button"
+                  onClick={() => navigate("/dashboard")}
+                  className="w-full h-10 text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/15 rounded-xl cursor-pointer flex items-center justify-center gap-2 transition-colors"
+                >
+                  <Share2 className="w-3.5 h-3.5 text-sky-300" />
+                  <span>Open Dashboard to Share</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Button>
               </CardContent>
             </Card>
           </div>

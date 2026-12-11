@@ -9,6 +9,8 @@ import {
 } from "./Sorting.services.js";
 import { RedisCli, subscriber } from "./config/redis.js";
 import { UAParser } from "ua-parser-js";
+import axios, { AxiosHeaders } from 'axios'
+import { pipeline } from 'stream/promises'
 
 export async function CreateEntry(req: Request, res: Response) {
   try {
@@ -58,17 +60,17 @@ export async function GetLinksController(req: Request, res: Response) {
 
     const sanitizedLinks = Array.isArray(FetchAllLinks.data)
       ? FetchAllLinks.data.map((doc: any) => {
-          const item =
-            typeof doc.toObject === "function" ? doc.toObject() : { ...doc };
-          if (
-            typeof item.LongUrl === "string" &&
-            /\/api\/file\/download_file\//i.test(item.LongUrl)
-          ) {
-            item.LongUrl = "protected-file-share";
-            item.isProtectedFile = true;
-          }
-          return item;
-        })
+        const item =
+          typeof doc.toObject === "function" ? doc.toObject() : { ...doc };
+        if (
+          typeof item.LongUrl === "string" &&
+          /\/api\/file\/download_file\//i.test(item.LongUrl)
+        ) {
+          item.LongUrl = "protected-file-share";
+          item.isProtectedFile = true;
+        }
+        return item;
+      })
       : FetchAllLinks.data;
 
     return res.status(200).send({ data: sanitizedLinks });
@@ -129,6 +131,93 @@ export async function RedirectController(req: Request, res: Response) {
   } catch (error) {
     console.error(error);
     return res.status(500).send("server error please try again");
+  }
+}
+
+export async function RedirectFileController(req: Request, res: Response) {
+  try {
+    const parser = new UAParser(req.headers["user-agent"]);
+
+    if (req.analytics_id == undefined)
+      return res.status(401).send("link expired");
+
+    const result = parser.getResult();
+
+    const analytics = {
+      userip: req.headers["x-forwarded-for"] || req.socket.remoteAddress,
+
+      clickedAt: new Date(),
+
+      userAgent: req.headers["user-agent"],
+
+      country: null, // later via geo service
+      city: null,
+
+      browser: result.browser.name,
+
+      os: result.os.name,
+
+      deviceType: result.device.type || "desktop",
+
+      referer: req.headers["referer"] || null,
+
+      utmSource: req.query.utm_source,
+
+      utmMedium: req.query.utm_medium,
+
+      utmCampaign: req.query.utm_campaign,
+
+      responseTimeMs: null,
+
+      isUnique: false,
+    };
+
+    const UpdateIt = await UpdateAnalytics({
+      analyticsId: String(req.analytics_id),
+      dataObj: analytics,
+    });
+
+    if (UpdateIt.status == false)
+      return res.status(500).send("server error please try again");
+
+    // res.setHeader("X-Custom-Header", "my-value");
+
+    let Fileresponse = await axios.get(String(req.LongURL), {
+      responseType: "stream",
+    })
+
+    res.setHeader(
+      "Content-Type",
+      String(Fileresponse.headers["content-type"] || "application/octet-stream")
+    );
+
+    if (Fileresponse.headers["content-disposition"]) {
+      res.setHeader(
+        "Content-Disposition",
+        String(Fileresponse.headers["content-disposition"])
+      );
+    }
+
+    if (Fileresponse.headers["content-length"]) {
+      res.setHeader(
+        "Content-Length",
+        String(Fileresponse.headers["content-length"])
+      );
+    }
+
+    await pipeline(Fileresponse.data, res);
+
+
+    // return res.status(302).redirect(String(req.LongURL));
+
+
+
+  } catch (error: any) {
+    console.error(error);
+    if (!res.headersSent) {
+      return res.status(500).send("File download failed");
+    }
+    // return res.status(500).send("server error please try again");
   }
 }
 

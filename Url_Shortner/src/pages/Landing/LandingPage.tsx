@@ -12,6 +12,8 @@ import {
   Globe,
   CheckCircle2,
   CloudUpload,
+  Lock,
+  Share2,
 } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -57,7 +59,7 @@ const LandingPage = () => {
               className="px-3 sm:px-4 text-sm sm:text-base font-medium text-slate-600 hover:text-indigo-600 hover:bg-indigo-50/50 cursor-pointer rounded-lg transition-colors flex items-center gap-1.5"
             >
               <CloudUpload className="w-4 h-4" />
-              <span className="hidden sm:inline">Upload</span>
+              <span className="hidden sm:inline">Upload &amp; Share</span>
             </Button>
             <Button
               onClick={() => navigate("/sign-in")}
@@ -81,22 +83,22 @@ const LandingPage = () => {
         {/* Pill Badge */}
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs sm:text-sm font-medium mb-6 sm:mb-8 animate-fade-in shadow-xs">
           <Sparkles className="w-4 h-4 text-indigo-500" />
-          <span>Next-Gen URL Shortening & Real-Time Analytics</span>
+          <span>Short Links, Protected File Sharing &amp; Real-Time Analytics</span>
         </div>
 
         {/* Hero Title */}
         <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight text-slate-900 max-w-4xl leading-[1.15]">
           Shorten your links,{" "}
           <span className="bg-gradient-to-r from-indigo-600 via-indigo-500 to-sky-500 bg-clip-text text-transparent">
-            broaden your reach
+            share files safely
           </span>
         </h1>
 
         {/* Hero Subtitle */}
         <p className="mt-5 sm:mt-6 text-base sm:text-lg md:text-xl text-slate-600 max-w-2xl leading-relaxed">
-          The enterprise-grade link management platform. Create custom branded
-          links, track detailed click analytics, and control expiration — in
-          milliseconds.
+          Create custom branded short links, upload files up to 50 MB to share
+          via protected short URLs, track live click analytics, and control
+          expiration — in milliseconds.
         </p>
 
         {/* Shortener Box */}
@@ -132,8 +134,24 @@ const LandingPage = () => {
               <CheckCircle2 className="w-4 h-4 text-emerald-500" /> Custom Slugs
             </span>
             <span className="flex items-center gap-1.5">
+              <CheckCircle2 className="w-4 h-4 text-emerald-500" /> 50 MB File Sharing
+            </span>
+            <span className="flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4 text-emerald-500" /> No credit card required
             </span>
+          </div>
+
+          <div className="mt-5 flex justify-center">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => navigate("/upload")}
+              className="h-10 px-5 rounded-xl border-indigo-200 bg-white/90 hover:bg-indigo-50 text-indigo-700 text-xs sm:text-sm font-semibold shadow-xs cursor-pointer flex items-center gap-2 transition-all"
+            >
+              <CloudUpload className="w-4 h-4 text-indigo-600" />
+              <span>Want to share a file? Upload up to 50 MB</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Button>
           </div>
         </div>
 
@@ -189,6 +207,88 @@ const LandingPage = () => {
               <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
                 Distribute across any platform and inspect live visitor analytics, devices, and countries.
               </p>
+            </div>
+          </div>
+        </section>
+
+        {/* File Upload & Share via Short Link Showcase */}
+        <section className="mt-16 sm:mt-24 w-full">
+          <div className="bg-white rounded-3xl p-6 sm:p-10 md:p-12 border border-sky-100 shadow-xl shadow-slate-200/50">
+            <div className="flex flex-col items-center text-center max-w-2xl mx-auto mb-10">
+              <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full mb-3">
+                Upload &amp; Share Files
+              </span>
+              <h3 className="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900">
+                Turn any uploaded file into a protected short link
+              </h3>
+              <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">
+                Upload documents, images, videos, or archives up to 50 MB and
+                share them with clean, expiring short links — without exposing
+                the real file download URL.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
+              <div className="rounded-2xl bg-sky-50/60 border border-sky-100 p-6 flex flex-col gap-3">
+                <div className="w-11 h-11 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shadow-indigo-500/20">
+                  <CloudUpload className="w-5 h-5" />
+                </div>
+                <h4 className="text-lg font-bold text-slate-900">
+                  Upload Up to 50 MB
+                </h4>
+                <p className="text-sm text-slate-600 leading-relaxed">
+                  Files are prepared in your browser and transferred in reliable
+                  5 MB chunks so larger uploads complete smoothly.
+                </p>
+              </div>
+
+              <div className="rounded-2xl bg-indigo-50/50 border border-indigo-100 p-6 flex flex-col gap-3">
+                <div className="w-11 h-11 rounded-xl bg-sky-500 text-white flex items-center justify-center shadow-sm shadow-sky-500/20">
+                  <Lock className="w-5 h-5" />
+                </div>
+                <h4 className="text-lg font-bold text-slate-900">
+                  Hidden File URLs
+                </h4>
+                <p className="text-sm text-slate-600 leading-relaxed">
+                  Click Share Link on any file in your Dashboard to generate a
+                  custom short URL while keeping the underlying download path
+                  private.
+                </p>
+              </div>
+
+              <div className="rounded-2xl bg-sky-50/60 border border-sky-100 p-6 flex flex-col gap-3">
+                <div className="w-11 h-11 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shadow-indigo-500/20">
+                  <Clock className="w-5 h-5" />
+                </div>
+                <h4 className="text-lg font-bold text-slate-900">
+                  Expiry &amp; Click Tracking
+                </h4>
+                <p className="text-sm text-slate-600 leading-relaxed">
+                  Control exactly when shared file links expire and monitor
+                  every download click, device, and browser from your analytics
+                  page.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
+              <Button
+                type="button"
+                onClick={() => navigate("/upload")}
+                className="w-full sm:w-auto h-12 px-7 text-sm sm:text-base font-semibold bg-gradient-to-r from-indigo-600 to-sky-500 hover:from-indigo-700 hover:to-sky-600 text-white shadow-md shadow-indigo-500/25 cursor-pointer rounded-xl flex items-center justify-center gap-2 transition-all"
+              >
+                <CloudUpload className="w-4 h-4" />
+                <span>Upload a File to Share</span>
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => navigate("/dashboard")}
+                className="w-full sm:w-auto h-12 px-6 text-sm sm:text-base font-semibold border-slate-200 text-slate-700 hover:text-indigo-600 hover:border-indigo-200 hover:bg-indigo-50/50 cursor-pointer rounded-xl flex items-center justify-center gap-2 transition-all"
+              >
+                <Share2 className="w-4 h-4" />
+                <span>Share from Dashboard</span>
+              </Button>
             </div>
           </div>
         </section>
