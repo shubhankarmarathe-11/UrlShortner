@@ -7,8 +7,9 @@ import path from "path";
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
-    host: true,
-    allowedHosts: ["frontend.sortlink.online"],
+    host: '0.0.0.0',
+    port: 5173,
+    allowedHosts: ["frontend.sortlink.online",],
   },
   resolve: {
     alias: {

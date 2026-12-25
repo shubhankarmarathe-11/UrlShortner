@@ -6,6 +6,7 @@ import Dashboard from "./pages/Profile/Dashboard";
 import { AnalyticsPage } from "./pages/Profile/AnalyticsPage";
 import AuthenticateEmail from "./pages/Auth/AuthenticateEmail";
 import FileUpload from "./pages/Upload/FileUpload";
+import InstantShare from "./pages/InstantShare/InstantShare";
 import { RedirectIfAuthenticated } from "./components/RedirectIfAuthenticated";
 
 function App() {
@@ -78,6 +79,15 @@ function App() {
           element={
             <>
               <FileUpload />
+            </>
+          }
+        />
+
+        <Route
+          path="/instant-share"
+          element={
+            <>
+              <InstantShare />
             </>
           }
         />

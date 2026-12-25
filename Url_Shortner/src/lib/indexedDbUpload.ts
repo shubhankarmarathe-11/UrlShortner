@@ -2,6 +2,8 @@ import { AUTH_URL } from "@/lib/api";
 
 export const DB_NAME = "MyTestDatabase";
 export const DB_VERSION = 3;
+export const INSTANT_SHARE_DB_NAME = "InstantShareDatabase";
+export const INSTANT_SHARE_DB_VERSION = 1;
 export const USERS_STORE = "users";
 export const CHUNKS_STORE = "filechunks";
 
@@ -77,16 +79,19 @@ export function formatBytes(bytes: number): string {
 }
 
 /**
- * Opens the IndexedDB database ("MyTestDatabase") and ensures object stores exist.
+ * Opens an IndexedDB database and ensures the filechunks object store exists.
  */
-export function openUploadDatabase(): Promise<IDBDatabase> {
+export function openUploadDatabase(
+  dbName = DB_NAME,
+  dbVersion = DB_VERSION,
+): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     if (typeof window === "undefined" || !window.indexedDB) {
       reject(new Error("IndexedDB is not supported in this browser."));
       return;
     }
 
-    const request = window.indexedDB.open(DB_NAME, DB_VERSION);
+    const request = window.indexedDB.open(dbName, dbVersion);
 
     request.onerror = () => {
       reject(

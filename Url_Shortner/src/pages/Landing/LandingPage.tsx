@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DropdownMenu } from "radix-ui";
 import {
   Link2,
   Sparkles,
@@ -14,6 +15,8 @@ import {
   CloudUpload,
   Lock,
   Share2,
+  ChevronDown,
+  QrCode,
 } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -53,14 +56,61 @@ const LandingPage = () => {
           </div>
 
           <nav className="flex items-center gap-2 sm:gap-3">
-            <Button
-              onClick={() => navigate("/upload")}
-              variant="ghost"
-              className="px-3 sm:px-4 text-sm sm:text-base font-medium text-slate-600 hover:text-indigo-600 hover:bg-indigo-50/50 cursor-pointer rounded-lg transition-colors flex items-center gap-1.5"
-            >
-              <CloudUpload className="w-4 h-4" />
-              <span className="hidden sm:inline">Upload &amp; Share</span>
-            </Button>
+            <DropdownMenu.Root>
+              <DropdownMenu.Trigger asChild>
+                <Button
+                  variant="ghost"
+                  className="px-3 sm:px-4 text-sm sm:text-base font-medium text-slate-600 hover:text-indigo-600 hover:bg-indigo-50/50 cursor-pointer rounded-lg transition-colors flex items-center gap-1.5"
+                >
+                  <Share2 className="w-4 h-4" />
+                  <span className="hidden sm:inline">Share</span>
+                  <ChevronDown className="w-3.5 h-3.5 opacity-70" />
+                </Button>
+              </DropdownMenu.Trigger>
+
+              <DropdownMenu.Portal>
+                <DropdownMenu.Content
+                  align="end"
+                  sideOffset={8}
+                  className="z-50 min-w-[230px] rounded-2xl border border-sky-100 bg-white p-1.5 shadow-xl shadow-slate-200/70 animate-in fade-in zoom-in-95 duration-150"
+                >
+                  <DropdownMenu.Item
+                    onSelect={() => navigate("/upload")}
+                    className="flex items-start gap-3 rounded-xl px-3 py-2.5 text-left outline-none cursor-pointer hover:bg-indigo-50/70 focus:bg-indigo-50/70 transition-colors"
+                  >
+                    <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 mt-0.5">
+                      <CloudUpload className="w-4 h-4" />
+                    </div>
+                    <div className="flex flex-col">
+                      <span className="text-sm font-semibold text-slate-900">
+                        Upload &amp; Share
+                      </span>
+                      <span className="text-[11px] text-slate-500">
+                        Upload up to 50 MB &amp; create short links
+                      </span>
+                    </div>
+                  </DropdownMenu.Item>
+
+                  <DropdownMenu.Item
+                    onSelect={() => navigate("/instant-share")}
+                    className="flex items-start gap-3 rounded-xl px-3 py-2.5 text-left outline-none cursor-pointer hover:bg-sky-50/80 focus:bg-sky-50/80 transition-colors"
+                  >
+                    <div className="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center shrink-0 mt-0.5">
+                      <QrCode className="w-4 h-4" />
+                    </div>
+                    <div className="flex flex-col">
+                      <span className="text-sm font-semibold text-slate-900">
+                        Instant Share
+                      </span>
+                      <span className="text-[11px] text-slate-500">
+                        Share or scan files via QR code
+                      </span>
+                    </div>
+                  </DropdownMenu.Item>
+                </DropdownMenu.Content>
+              </DropdownMenu.Portal>
+            </DropdownMenu.Root>
+
             <Button
               onClick={() => navigate("/sign-in")}
               variant="ghost"
