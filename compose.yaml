@@ -1,0 +1,39 @@
+name: URLShortner
+services:
+  backend:
+    build: ./Backend/UrlShort
+    image: express_backend_url
+    ports:
+      - "3000:3000"
+    env_file: ./global.env
+    networks:
+      - web
+    restart: always 
+
+  frontend:
+    build: ./Url_Shortner
+    container_name: frontend
+    env_file: ./global.env
+    networks:
+      - web
+    depends_on:
+      - backend
+    restart: always
+
+  nginx:
+    image: nginx:latest
+    container_name: nginx
+    ports:
+      - "80:80"
+    networks:
+      - web
+    restart: always
+
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+  
+
+
+networks:
+  web:
+    external: true

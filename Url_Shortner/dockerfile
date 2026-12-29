@@ -8,6 +8,10 @@ RUN npm install
 
 COPY . .
 
+ENV VITE_HOST_URL=''
+ENV VITE_REDIRECT_URL=''
+ENV VITE_GOOGLE_CLIENT_ID=''
+
 RUN npm run build
 
 FROM nginx:stable-alpine
