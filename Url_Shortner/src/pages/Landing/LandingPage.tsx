@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { DropdownMenu } from "radix-ui";
+import { ShareNavMenu } from "@/components/ShareNavMenu";
 import {
   Link2,
   Sparkles,
@@ -15,8 +15,9 @@ import {
   CloudUpload,
   Lock,
   Share2,
-  ChevronDown,
   QrCode,
+  Radio,
+  ScanLine,
 } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -37,107 +38,57 @@ const LandingPage = () => {
     <div className="min-h-screen bg-gradient-to-b from-sky-50 via-white to-sky-50/50 text-slate-800 flex flex-col selection:bg-indigo-500 selection:text-white">
       {/* Navigation Bar */}
       <header className="sticky top-0 z-40 backdrop-blur-md bg-white/80 border-b border-sky-100/80 transition-all">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex justify-between items-center">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex justify-between items-center gap-2">
           <div
             onClick={() => navigate("/")}
-            className="flex items-center gap-2.5 sm:gap-3 cursor-pointer group"
+            className="flex items-center gap-2 sm:gap-3 cursor-pointer group min-w-0"
           >
-            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-indigo-600 to-sky-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/20 group-hover:scale-105 transition-transform">
-              <Link2 className="w-5 h-5 sm:w-6 sm:h-6" />
+            <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-indigo-600 to-sky-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/20 group-hover:scale-105 transition-transform shrink-0">
+              <Link2 className="w-4.5 h-4.5 sm:w-6 sm:h-6" />
             </div>
-            <div className="flex flex-col">
-              <span className="text-xl sm:text-2xl font-bold tracking-tight bg-gradient-to-r from-indigo-600 via-indigo-700 to-sky-600 bg-clip-text text-transparent">
+            <div className="flex flex-col min-w-0">
+              <span className="text-lg sm:text-2xl font-bold tracking-tight bg-gradient-to-r from-indigo-600 via-indigo-700 to-sky-600 bg-clip-text text-transparent truncate">
                 UrlShortner
               </span>
               <span className="text-[10px] sm:text-xs text-slate-400 font-medium -mt-1 hidden sm:inline">
-                Fast & Scalable
+                Fast &amp; Scalable
               </span>
             </div>
           </div>
 
-          <nav className="flex items-center gap-2 sm:gap-3">
-            <DropdownMenu.Root>
-              <DropdownMenu.Trigger asChild>
-                <Button
-                  variant="ghost"
-                  className="px-3 sm:px-4 text-sm sm:text-base font-medium text-slate-600 hover:text-indigo-600 hover:bg-indigo-50/50 cursor-pointer rounded-lg transition-colors flex items-center gap-1.5"
-                >
-                  <Share2 className="w-4 h-4" />
-                  <span className="hidden sm:inline">Share</span>
-                  <ChevronDown className="w-3.5 h-3.5 opacity-70" />
-                </Button>
-              </DropdownMenu.Trigger>
-
-              <DropdownMenu.Portal>
-                <DropdownMenu.Content
-                  align="end"
-                  sideOffset={8}
-                  className="z-50 min-w-[230px] rounded-2xl border border-sky-100 bg-white p-1.5 shadow-xl shadow-slate-200/70 animate-in fade-in zoom-in-95 duration-150"
-                >
-                  <DropdownMenu.Item
-                    onSelect={() => navigate("/upload")}
-                    className="flex items-start gap-3 rounded-xl px-3 py-2.5 text-left outline-none cursor-pointer hover:bg-indigo-50/70 focus:bg-indigo-50/70 transition-colors"
-                  >
-                    <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 mt-0.5">
-                      <CloudUpload className="w-4 h-4" />
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="text-sm font-semibold text-slate-900">
-                        Upload &amp; Share
-                      </span>
-                      <span className="text-[11px] text-slate-500">
-                        Upload up to 50 MB &amp; create short links
-                      </span>
-                    </div>
-                  </DropdownMenu.Item>
-
-                  <DropdownMenu.Item
-                    onSelect={() => navigate("/instant-share")}
-                    className="flex items-start gap-3 rounded-xl px-3 py-2.5 text-left outline-none cursor-pointer hover:bg-sky-50/80 focus:bg-sky-50/80 transition-colors"
-                  >
-                    <div className="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center shrink-0 mt-0.5">
-                      <QrCode className="w-4 h-4" />
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="text-sm font-semibold text-slate-900">
-                        Instant Share
-                      </span>
-                      <span className="text-[11px] text-slate-500">
-                        Share or scan files via QR code
-                      </span>
-                    </div>
-                  </DropdownMenu.Item>
-                </DropdownMenu.Content>
-              </DropdownMenu.Portal>
-            </DropdownMenu.Root>
+          <nav className="flex items-center gap-1 sm:gap-2.5 shrink-0">
+            <ShareNavMenu />
 
             <Button
               onClick={() => navigate("/sign-in")}
               variant="ghost"
-              className="px-3 sm:px-4 text-sm sm:text-base font-medium text-slate-600 hover:text-indigo-600 hover:bg-indigo-50/50 cursor-pointer rounded-lg transition-colors"
+              className="px-2.5 sm:px-4 h-9 text-xs sm:text-base font-medium text-slate-600 hover:text-indigo-600 hover:bg-indigo-50/50 cursor-pointer rounded-lg transition-colors"
             >
               Log in
             </Button>
             <Button
               onClick={() => navigate("/register")}
-              className="px-4 sm:px-5 text-sm sm:text-base font-medium bg-gradient-to-r from-indigo-600 to-sky-500 hover:from-indigo-700 hover:to-sky-600 text-white shadow-md shadow-indigo-500/25 cursor-pointer rounded-lg hover:shadow-lg hover:shadow-indigo-500/30 transition-all"
+              className="px-3 sm:px-5 h-9 sm:h-10 text-xs sm:text-base font-medium bg-gradient-to-r from-indigo-600 to-sky-500 hover:from-indigo-700 hover:to-sky-600 text-white shadow-md shadow-indigo-500/25 cursor-pointer rounded-lg hover:shadow-lg hover:shadow-indigo-500/30 transition-all"
             >
-              Get Started Free
+              <span className="sm:hidden">Sign up</span>
+              <span className="hidden sm:inline">Get Started Free</span>
             </Button>
           </nav>
         </div>
       </header>
 
       {/* Main Hero Section */}
-      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 md:py-24 flex flex-col items-center text-center">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-16 md:py-24 flex flex-col items-center text-center">
         {/* Pill Badge */}
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs sm:text-sm font-medium mb-6 sm:mb-8 animate-fade-in shadow-xs">
-          <Sparkles className="w-4 h-4 text-indigo-500" />
-          <span>Short Links, Protected File Sharing &amp; Real-Time Analytics</span>
+        <div className="inline-flex items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-[11px] sm:text-sm font-medium mb-5 sm:mb-8 animate-fade-in shadow-xs max-w-full">
+          <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-indigo-500 shrink-0" />
+          <span className="truncate sm:whitespace-normal">
+            Short Links, File Sharing &amp; Instant QR Transfer
+          </span>
         </div>
 
         {/* Hero Title */}
-        <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight text-slate-900 max-w-4xl leading-[1.15]">
+        <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight text-slate-900 max-w-4xl leading-[1.15]">
           Shorten your links,{" "}
           <span className="bg-gradient-to-r from-indigo-600 via-indigo-500 to-sky-500 bg-clip-text text-transparent">
             share files safely
@@ -145,10 +96,10 @@ const LandingPage = () => {
         </h1>
 
         {/* Hero Subtitle */}
-        <p className="mt-5 sm:mt-6 text-base sm:text-lg md:text-xl text-slate-600 max-w-2xl leading-relaxed">
+        <p className="mt-4 sm:mt-6 text-sm sm:text-lg md:text-xl text-slate-600 max-w-2xl leading-relaxed px-1">
           Create custom branded short links, upload files up to 50 MB to share
-          via protected short URLs, track live click analytics, and control
-          expiration — in milliseconds.
+          via protected short URLs, or stream any file size instantly with QR
+          codes &amp; WebSockets.
         </p>
 
         {/* Shortener Box */}
@@ -176,31 +127,42 @@ const LandingPage = () => {
             </Button>
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center justify-center gap-4 text-xs sm:text-sm text-slate-500">
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs sm:text-sm text-slate-500">
             <span className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-500" /> Free to use
+              <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" /> Free to use
             </span>
             <span className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-500" /> Custom Slugs
+              <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" /> Custom Slugs
             </span>
             <span className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-500" /> 50 MB File Sharing
+              <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" /> 50 MB File Sharing
             </span>
             <span className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-500" /> No credit card required
+              <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" /> QR Instant Share
             </span>
           </div>
 
-          <div className="mt-5 flex justify-center">
+          <div className="mt-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5">
             <Button
               type="button"
               variant="outline"
               onClick={() => navigate("/upload")}
-              className="h-10 px-5 rounded-xl border-indigo-200 bg-white/90 hover:bg-indigo-50 text-indigo-700 text-xs sm:text-sm font-semibold shadow-xs cursor-pointer flex items-center gap-2 transition-all"
+              className="h-10 px-4 sm:px-5 rounded-xl border-indigo-200 bg-white/90 hover:bg-indigo-50 text-indigo-700 text-xs sm:text-sm font-semibold shadow-xs cursor-pointer flex items-center justify-center gap-2 transition-all"
             >
-              <CloudUpload className="w-4 h-4 text-indigo-600" />
-              <span>Want to share a file? Upload up to 50 MB</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <CloudUpload className="w-4 h-4 text-indigo-600 shrink-0" />
+              <span>Upload &amp; Share (up to 50 MB)</span>
+              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+            </Button>
+
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => navigate("/instant-share")}
+              className="h-10 px-4 sm:px-5 rounded-xl border-sky-200 bg-white/90 hover:bg-sky-50 text-sky-700 text-xs sm:text-sm font-semibold shadow-xs cursor-pointer flex items-center justify-center gap-2 transition-all"
+            >
+              <QrCode className="w-4 h-4 text-sky-600 shrink-0" />
+              <span>Instant Share via QR</span>
+              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
             </Button>
           </div>
         </div>
@@ -343,15 +305,104 @@ const LandingPage = () => {
           </div>
         </section>
 
+        {/* Instant Share via QR & WebSockets Showcase */}
+        <section className="mt-12 sm:mt-20 w-full">
+          <div className="bg-gradient-to-br from-sky-50 via-white to-indigo-50/70 rounded-3xl p-5 sm:p-10 md:p-12 border border-sky-100 shadow-xl shadow-slate-200/50">
+            <div className="flex flex-col items-center text-center max-w-2xl mx-auto mb-8 sm:mb-10">
+              <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-sky-700 bg-sky-100/80 px-3 py-1 rounded-full mb-3 inline-flex items-center gap-1.5">
+                <QrCode className="w-3.5 h-3.5" />
+                <span>Instant Share • QR &amp; WebSockets</span>
+              </span>
+              <h3 className="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900">
+                Share any file size directly with a QR code
+              </h3>
+              <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">
+                No 50 MB cap and no short link needed. Stage any file in your
+                browser, let the receiver scan the QR code, and stream binary
+                chunks live over WebSockets.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 text-left">
+              <div className="rounded-2xl bg-white border border-sky-100 p-5 sm:p-6 shadow-xs flex flex-col gap-3">
+                <div className="flex items-center justify-between">
+                  <div className="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                    <QrCode className="w-5 h-5" />
+                  </div>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full">
+                    Step 1
+                  </span>
+                </div>
+                <h4 className="text-base sm:text-lg font-bold text-slate-900">
+                  Select File &amp; Get QR
+                </h4>
+                <p className="text-sm text-slate-600 leading-relaxed">
+                  Open Instant Share and pick any file (no size limit). It is
+                  staged locally in your browser and generates a QR code
+                  immediately.
+                </p>
+              </div>
+
+              <div className="rounded-2xl bg-white border border-sky-100 p-5 sm:p-6 shadow-xs flex flex-col gap-3">
+                <div className="flex items-center justify-between">
+                  <div className="w-11 h-11 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+                    <ScanLine className="w-5 h-5" />
+                  </div>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-sky-700 bg-sky-50 px-2.5 py-0.5 rounded-full">
+                    Step 2
+                  </span>
+                </div>
+                <h4 className="text-base sm:text-lg font-bold text-slate-900">
+                  Scan &amp; Connect
+                </h4>
+                <p className="text-sm text-slate-600 leading-relaxed">
+                  On the receiving device, switch to Scan, scan the QR code with
+                  your camera, and tap Connect &amp; Receive via WebSocket.
+                </p>
+              </div>
+
+              <div className="rounded-2xl bg-white border border-sky-100 p-5 sm:p-6 shadow-xs flex flex-col gap-3">
+                <div className="flex items-center justify-between">
+                  <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                    <Radio className="w-5 h-5" />
+                  </div>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">
+                    Step 3
+                  </span>
+                </div>
+                <h4 className="text-base sm:text-lg font-bold text-slate-900">
+                  Click Share &amp; Save
+                </h4>
+                <p className="text-sm text-slate-600 leading-relaxed">
+                  Click Share on the sender once the receiver is connected to
+                  stream binary chunks live, then save the file on the receiver.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-7 sm:mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
+              <Button
+                type="button"
+                onClick={() => navigate("/instant-share")}
+                className="w-full sm:w-auto h-12 px-7 text-sm sm:text-base font-semibold bg-gradient-to-r from-indigo-600 to-sky-500 hover:from-indigo-700 hover:to-sky-600 text-white shadow-md shadow-indigo-500/25 cursor-pointer rounded-xl flex items-center justify-center gap-2 transition-all"
+              >
+                <QrCode className="w-4 h-4" />
+                <span>Open Instant Share</span>
+                <ArrowRight className="w-4 h-4" />
+              </Button>
+            </div>
+          </div>
+        </section>
+
         {/* Value Proposition Grid */}
-        <section className="mt-16 sm:mt-24 w-full">
-          <div className="bg-gradient-to-br from-indigo-900 via-indigo-950 to-slate-900 rounded-3xl p-8 sm:p-12 md:p-16 text-white relative overflow-hidden shadow-2xl">
+        <section className="mt-12 sm:mt-24 w-full">
+          <div className="bg-gradient-to-br from-indigo-900 via-indigo-950 to-slate-900 rounded-3xl p-6 sm:p-12 md:p-16 text-white relative overflow-hidden shadow-2xl">
             {/* Ambient background glow */}
             <div className="absolute top-0 right-0 -mr-20 -mt-20 w-80 h-80 rounded-full bg-sky-500/20 blur-3xl pointer-events-none" />
             <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 rounded-full bg-indigo-500/20 blur-3xl pointer-events-none" />
 
             <div className="relative z-10 max-w-3xl mx-auto">
-              <h3 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-4">
+              <h3 className="text-2xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-4">
                 Engineered for speed, built for scale
               </h3>
               <p className="text-slate-300 text-base sm:text-lg mb-8 leading-relaxed">

@@ -34,6 +34,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ScanQrCode } from "@/components/ScanQrCode";
+import { ShareNavMenu } from "@/components/ShareNavMenu";
 import {
   CHUNK_SIZE_BYTES,
   INSTANT_SHARE_DB_NAME,
@@ -643,16 +644,16 @@ const InstantShare = () => {
 
       {/* Top Navbar */}
       <header className="sticky top-0 z-40 backdrop-blur-md bg-white/80 border-b border-sky-100/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex justify-between items-center gap-3">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex justify-between items-center gap-2">
           <div
             onClick={() => navigate("/")}
-            className="flex items-center gap-2.5 sm:gap-3 cursor-pointer group"
+            className="flex items-center gap-2 sm:gap-3 cursor-pointer group min-w-0"
           >
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-sky-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/20 group-hover:scale-105 transition-transform">
-              <Link2 className="w-5 h-5" />
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-sky-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/20 group-hover:scale-105 transition-transform shrink-0">
+              <Link2 className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
             </div>
-            <div className="flex flex-col">
-              <span className="text-xl sm:text-2xl font-bold tracking-tight bg-gradient-to-r from-indigo-600 via-indigo-700 to-sky-600 bg-clip-text text-transparent">
+            <div className="flex flex-col min-w-0">
+              <span className="text-lg sm:text-2xl font-bold tracking-tight bg-gradient-to-r from-indigo-600 via-indigo-700 to-sky-600 bg-clip-text text-transparent truncate">
                 UrlShortner
               </span>
               <span className="text-[10px] text-slate-400 font-medium hidden sm:inline -mt-0.5">
@@ -661,20 +662,13 @@ const InstantShare = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
-            <Button
-              onClick={() => navigate("/upload")}
-              variant="ghost"
-              className="text-xs sm:text-sm text-slate-600 hover:text-indigo-600 hover:bg-indigo-50/50 rounded-lg px-2.5 sm:px-3.5 h-9 cursor-pointer flex items-center gap-1.5 transition-colors"
-            >
-              <CloudUpload className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Upload &amp; Share</span>
-            </Button>
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+            <ShareNavMenu />
 
             <Button
               onClick={() => navigate("/")}
               variant="outline"
-              className="text-xs sm:text-sm text-slate-700 hover:text-indigo-600 hover:border-indigo-200 hover:bg-indigo-50/40 rounded-lg px-3 sm:px-4 h-9 cursor-pointer flex items-center gap-1.5 transition-colors"
+              className="text-xs sm:text-sm text-slate-700 hover:text-indigo-600 hover:border-indigo-200 hover:bg-indigo-50/40 rounded-lg px-2.5 sm:px-4 h-9 cursor-pointer flex items-center gap-1.5 transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Home</span>
@@ -684,32 +678,34 @@ const InstantShare = () => {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-12 space-y-6 sm:space-y-8">
         {/* Hero Header */}
         <section className="flex flex-col items-center text-center max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs sm:text-sm font-medium mb-4 shadow-xs">
-            <Sparkles className="w-4 h-4 text-indigo-500" />
-            <span>WebSocket Streaming • QR Code Share • Any File Size</span>
+          <div className="inline-flex items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-[11px] sm:text-sm font-medium mb-4 shadow-xs max-w-full">
+            <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-indigo-500 shrink-0" />
+            <span className="truncate sm:whitespace-normal">
+              WebSocket Streaming • QR Code Share • Any File Size
+            </span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-slate-900 leading-tight">
+          <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-slate-900 leading-tight">
             Instant Share via{" "}
             <span className="bg-gradient-to-r from-indigo-600 via-indigo-500 to-sky-500 bg-clip-text text-transparent">
               WebSockets &amp; QR
             </span>
           </h1>
-          <p className="mt-3 text-sm sm:text-base text-slate-600 max-w-2xl leading-relaxed">
+          <p className="mt-3 text-xs sm:text-base text-slate-600 max-w-2xl leading-relaxed">
             Stage any file in browser storage, stream binary chunks in real time
             over WebSockets, and generate a QR code — or switch to Scan to
             connect and receive files.
           </p>
 
           {/* Two Primary Mode Buttons: Share & Scan */}
-          <div className="mt-7 inline-flex items-center gap-2 p-1.5 rounded-2xl bg-white border border-sky-100 shadow-md shadow-slate-200/50">
+          <div className="mt-6 sm:mt-7 w-full max-w-xs sm:w-auto sm:max-w-none grid grid-cols-2 sm:inline-flex items-center gap-2 p-1.5 rounded-2xl bg-white border border-sky-100 shadow-md shadow-slate-200/50">
             <Button
               type="button"
               onClick={() => setMode("share")}
-              className={`h-11 px-6 rounded-xl text-sm font-semibold cursor-pointer flex items-center gap-2 transition-all ${
+              className={`h-11 px-4 sm:px-6 rounded-xl text-sm font-semibold cursor-pointer flex items-center justify-center gap-2 transition-all ${
                 mode === "share"
                   ? "bg-gradient-to-r from-indigo-600 to-sky-500 text-white shadow-md shadow-indigo-500/25"
                   : "bg-transparent text-slate-600 hover:text-indigo-600 hover:bg-indigo-50/50 shadow-none"
@@ -726,7 +722,7 @@ const InstantShare = () => {
                 if (isStreaming) setSocketStatus("idle");
                 setMode("scan");
               }}
-              className={`h-11 px-6 rounded-xl text-sm font-semibold cursor-pointer flex items-center gap-2 transition-all ${
+              className={`h-11 px-4 sm:px-6 rounded-xl text-sm font-semibold cursor-pointer flex items-center justify-center gap-2 transition-all ${
                 mode === "scan"
                   ? "bg-gradient-to-r from-indigo-600 to-sky-500 text-white shadow-md shadow-indigo-500/25"
                   : "bg-transparent text-slate-600 hover:text-indigo-600 hover:bg-indigo-50/50 shadow-none"
@@ -795,7 +791,7 @@ const InstantShare = () => {
                       onDragOver={handleDragOver}
                       onDragLeave={handleDragLeave}
                       onDrop={handleDrop}
-                      className={`relative rounded-2xl border-2 border-dashed p-8 sm:p-12 text-center transition-all duration-200 flex flex-col items-center justify-center gap-4 outline-none ${
+                      className={`relative rounded-2xl border-2 border-dashed p-6 sm:p-12 text-center transition-all duration-200 flex flex-col items-center justify-center gap-3.5 sm:gap-4 outline-none ${
                         isChunking || isStreaming
                           ? "border-slate-200 bg-slate-50/70 cursor-not-allowed opacity-75"
                           : isDragging
@@ -895,14 +891,14 @@ const InstantShare = () => {
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-2 shrink-0">
+                        <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
                           {!isStreaming ? (
                             <>
                               <Button
                                 type="button"
                                 variant="outline"
                                 onClick={handleClearStorage}
-                                className="h-10 px-3.5 text-xs font-semibold text-slate-600 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50/60 rounded-xl cursor-pointer flex items-center gap-1.5"
+                                className="flex-1 sm:flex-initial h-10 px-3.5 text-xs font-semibold text-slate-600 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50/60 rounded-xl cursor-pointer flex items-center justify-center gap-1.5"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                                 <span>Clear</span>
@@ -912,7 +908,7 @@ const InstantShare = () => {
                                 type="button"
                                 onClick={handleShareViaSocket}
                                 disabled={!dbReady}
-                                className="h-10 px-5 text-xs sm:text-sm font-semibold bg-gradient-to-r from-indigo-600 to-sky-500 hover:from-indigo-700 hover:to-sky-600 text-white rounded-xl shadow-md shadow-indigo-500/25 cursor-pointer flex items-center gap-2 transition-all"
+                                className="flex-1 sm:flex-initial h-10 px-5 text-xs sm:text-sm font-semibold bg-gradient-to-r from-indigo-600 to-sky-500 hover:from-indigo-700 hover:to-sky-600 text-white rounded-xl shadow-md shadow-indigo-500/25 cursor-pointer flex items-center justify-center gap-2 transition-all"
                               >
                                 <Share2 className="w-4 h-4" />
                                 <span>
@@ -927,7 +923,7 @@ const InstantShare = () => {
                               type="button"
                               variant="destructive"
                               onClick={handleCancelShare}
-                              className="h-10 px-4 text-xs sm:text-sm font-semibold rounded-xl cursor-pointer flex items-center gap-1.5"
+                              className="w-full sm:w-auto h-10 px-4 text-xs sm:text-sm font-semibold rounded-xl cursor-pointer flex items-center justify-center gap-1.5"
                             >
                               <XCircle className="w-4 h-4" />
                               <span>Cancel Transfer</span>
@@ -998,19 +994,19 @@ const InstantShare = () => {
 
                       {/* Generated QR Code Display */}
                       {generatedQr && (
-                        <div className="rounded-2xl bg-gradient-to-br from-indigo-50/70 via-white to-sky-50/70 border border-indigo-100 p-5 sm:p-6 flex flex-col md:flex-row items-center gap-6 animate-in fade-in duration-300">
+                        <div className="rounded-2xl bg-gradient-to-br from-indigo-50/70 via-white to-sky-50/70 border border-indigo-100 p-4 sm:p-6 flex flex-col md:flex-row items-center gap-5 sm:gap-6 animate-in fade-in duration-300">
                           <div
                             ref={qrContainerRef}
-                            className="p-4 bg-white rounded-2xl border border-sky-100 shadow-md shrink-0"
+                            className="p-3.5 sm:p-4 bg-white rounded-2xl border border-sky-100 shadow-md shrink-0 max-w-full"
                           >
                             <QRCode
                               value={generatedQr.payload}
-                              size={180}
+                              size={164}
                               level="M"
                             />
                           </div>
 
-                          <div className="flex-1 min-w-0 space-y-3 text-center md:text-left">
+                          <div className="flex-1 w-full min-w-0 space-y-3 text-center md:text-left">
                             <div>
                               <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full">
                                 <QrCode className="w-3 h-3" />

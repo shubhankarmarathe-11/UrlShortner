@@ -39,6 +39,7 @@ import { isLoggedIn } from "@/store/Loggedin";
 import { Spinner } from "@/components/ui/spinner";
 import { Card, CardContent } from "@/components/ui/card";
 import { CreateShortLinkForm } from "@/components/CreateShortLinkForm";
+import { ShareNavMenu } from "@/components/ShareNavMenu";
 import {
   AUTH_URL,
   SHORT_URL,
@@ -713,16 +714,16 @@ const Dashboard = () => {
 
       {/* Top Navbar */}
       <header className="sticky top-0 z-40 backdrop-blur-md bg-white/80 border-b border-sky-100/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex justify-between items-center">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex justify-between items-center gap-2">
           <div
             onClick={() => navigate("/")}
-            className="flex items-center gap-2.5 sm:gap-3 cursor-pointer group"
+            className="flex items-center gap-2 sm:gap-3 cursor-pointer group min-w-0"
           >
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-sky-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/20 group-hover:scale-105 transition-transform">
-              <Link2 className="w-5 h-5" />
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-sky-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/20 group-hover:scale-105 transition-transform shrink-0">
+              <Link2 className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
             </div>
-            <div className="flex flex-col">
-              <span className="text-xl sm:text-2xl font-bold tracking-tight bg-gradient-to-r from-indigo-600 via-indigo-700 to-sky-600 bg-clip-text text-transparent">
+            <div className="flex flex-col min-w-0">
+              <span className="text-lg sm:text-2xl font-bold tracking-tight bg-gradient-to-r from-indigo-600 via-indigo-700 to-sky-600 bg-clip-text text-transparent truncate">
                 UrlShortner
               </span>
               <span className="text-[10px] text-slate-400 font-medium hidden sm:inline -mt-0.5">
@@ -731,20 +732,13 @@ const Dashboard = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
-            <Button
-              onClick={() => navigate("/upload")}
-              variant="ghost"
-              className="text-xs sm:text-sm text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50 rounded-lg px-2.5 sm:px-3 h-9 cursor-pointer flex items-center gap-1.5 transition-colors font-medium"
-            >
-              <CloudUpload className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">File Upload</span>
-            </Button>
+          <div className="flex items-center gap-1 sm:gap-2.5 shrink-0">
+            <ShareNavMenu />
 
             {authStatus === "not verified" && (
               <Button
                 onClick={TriggerAuthenticateEmail}
-                className="text-xs sm:text-sm font-semibold bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-md shadow-amber-500/25 rounded-lg px-3 sm:px-3.5 h-9 cursor-pointer flex items-center gap-1.5 transition-all"
+                className="hidden md:flex text-xs sm:text-sm font-semibold bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-md shadow-amber-500/25 rounded-lg px-3 sm:px-3.5 h-9 cursor-pointer items-center gap-1.5 transition-all"
               >
                 <ShieldAlert className="w-3.5 h-3.5" />
                 <span>Verify Email</span>
@@ -754,7 +748,7 @@ const Dashboard = () => {
             {passwordStatus === "not added" && (
               <Button
                 onClick={() => setShowAddPasswordModal(true)}
-                className="text-xs sm:text-sm font-semibold bg-gradient-to-r from-indigo-600 to-sky-600 hover:from-indigo-700 hover:to-sky-700 text-white shadow-md shadow-indigo-500/25 rounded-lg px-3 sm:px-3.5 h-9 cursor-pointer flex items-center gap-1.5 transition-all"
+                className="hidden md:flex text-xs sm:text-sm font-semibold bg-gradient-to-r from-indigo-600 to-sky-600 hover:from-indigo-700 hover:to-sky-700 text-white shadow-md shadow-indigo-500/25 rounded-lg px-3 sm:px-3.5 h-9 cursor-pointer items-center gap-1.5 transition-all"
               >
                 <KeyRound className="w-3.5 h-3.5" />
                 <span>Add password</span>
@@ -764,7 +758,8 @@ const Dashboard = () => {
             <Button
               onClick={DeleteAccountFunction}
               variant="ghost"
-              className="text-xs sm:text-sm text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-lg px-2.5 sm:px-3 h-9 cursor-pointer flex items-center gap-1.5 transition-colors"
+              title="Delete Account"
+              className="text-xs sm:text-sm text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-lg px-2 sm:px-3 h-9 cursor-pointer flex items-center gap-1.5 transition-colors"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Delete Account</span>
@@ -772,10 +767,10 @@ const Dashboard = () => {
             <Button
               onClick={LogoutFunction}
               variant="outline"
-              className="text-xs sm:text-sm text-slate-700 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50/50 rounded-lg px-3 sm:px-4 h-9 cursor-pointer flex items-center gap-1.5 transition-colors"
+              className="text-xs sm:text-sm text-slate-700 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50/50 rounded-lg px-2.5 sm:px-4 h-9 cursor-pointer flex items-center gap-1.5 transition-colors"
             >
               <LogOut className="w-3.5 h-3.5" />
-              <span>Logout</span>
+              <span className="hidden xs:inline sm:inline">Logout</span>
             </Button>
           </div>
         </div>
@@ -879,7 +874,7 @@ const Dashboard = () => {
 
         {/* Quick Stats Banner */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <Card className="bg-white border-sky-100 shadow-sm rounded-2xl p-4 sm:p-5 flex items-center gap-4">
+          <Card className="bg-white border-sky-100 shadow-sm rounded-2xl p-4 sm:p-5 flex-col sm:flex-row items-center justify-center sm:justify-start text-center sm:text-left gap-3 sm:gap-4">
             <div className="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
               <Layers className="w-6 h-6" />
             </div>
@@ -893,7 +888,7 @@ const Dashboard = () => {
             </div>
           </Card>
 
-          <Card className="bg-white border-sky-100 shadow-sm rounded-2xl p-4 sm:p-5 flex items-center gap-4">
+          <Card className="bg-white border-sky-100 shadow-sm rounded-2xl p-4 sm:p-5 flex-col sm:flex-row items-center justify-center sm:justify-start text-center sm:text-left gap-3 sm:gap-4">
             <div className="w-12 h-12 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
               <Globe className="w-6 h-6" />
             </div>
@@ -907,7 +902,7 @@ const Dashboard = () => {
             </div>
           </Card>
 
-          <Card className="bg-white border-sky-100 shadow-sm rounded-2xl p-4 sm:p-5 flex items-center gap-4">
+          <Card className="bg-white border-sky-100 shadow-sm rounded-2xl p-4 sm:p-5 flex-col sm:flex-row items-center justify-center sm:justify-start text-center sm:text-left gap-3 sm:gap-4">
             <div
               className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${authStatus === "verified"
                 ? "bg-emerald-50 text-emerald-600"
@@ -945,7 +940,7 @@ const Dashboard = () => {
 
           <Card
             onClick={() => navigate("/upload")}
-            className="bg-white border-sky-100 hover:border-indigo-200 shadow-sm hover:shadow-md rounded-2xl p-4 sm:p-5 flex items-center gap-4 cursor-pointer transition-all"
+            className="bg-white border-sky-100 hover:border-indigo-200 shadow-sm hover:shadow-md rounded-2xl p-4 sm:p-5 flex-col sm:flex-row items-center justify-center sm:justify-start text-center sm:text-left gap-3 sm:gap-4 cursor-pointer transition-all"
           >
             <div className="w-12 h-12 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
               <HardDrive className="w-6 h-6" />
@@ -1136,7 +1131,7 @@ const Dashboard = () => {
                       {/* Bottom Row: Short URL Box & Action Buttons */}
                       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-2">
                         {/* Copyable Short URL */}
-                        <div className="flex-1 flex items-center justify-between gap-2 bg-slate-50 border border-slate-200/80 rounded-xl p-2 sm:px-3 text-xs sm:text-sm">
+                        <div className="min-w-0 flex-1 flex items-center justify-between gap-2 bg-slate-50 border border-slate-200/80 rounded-xl p-2 sm:px-3 text-xs sm:text-sm">
                           <Link
                             to={shortUrl}
                             className="text-indigo-600 hover:text-indigo-700 font-mono font-medium truncate flex-1 hover:underline"
@@ -1168,9 +1163,9 @@ const Dashboard = () => {
                         </div>
 
                         {/* Action Buttons */}
-                        <div className="flex items-center gap-2 shrink-0">
+                        <div className="flex items-center gap-2 shrink-0 w-full lg:w-auto">
                           <Button
-                            className="h-9 px-3.5 text-xs sm:text-sm font-medium bg-indigo-50 hover:bg-indigo-100 text-indigo-700 cursor-pointer rounded-xl flex items-center gap-1.5 transition-colors shadow-none"
+                            className="flex-1 lg:flex-initial h-9 px-3.5 text-xs sm:text-sm font-medium bg-indigo-50 hover:bg-indigo-100 text-indigo-700 cursor-pointer rounded-xl flex items-center justify-center gap-1.5 transition-colors shadow-none"
                             onClick={() => {
                               navigate(`/dashboard/${data._id}`);
                             }}
@@ -1180,7 +1175,7 @@ const Dashboard = () => {
                           </Button>
 
                           <Button
-                            className="h-9 px-3 text-xs sm:text-sm font-medium bg-rose-50 hover:bg-rose-100 text-rose-700 cursor-pointer rounded-xl flex items-center gap-1.5 transition-colors shadow-none"
+                            className="flex-1 lg:flex-initial h-9 px-3 text-xs sm:text-sm font-medium bg-rose-50 hover:bg-rose-100 text-rose-700 cursor-pointer rounded-xl flex items-center justify-center gap-1.5 transition-colors shadow-none"
                             onClick={() => {
                               DeleteLinkFunction(data._id);
                             }}
@@ -1408,7 +1403,7 @@ const Dashboard = () => {
                         <Button
                           type="button"
                           onClick={() => setShareTargetFile(file)}
-                          className="h-9 px-3.5 text-xs sm:text-sm font-medium bg-indigo-50 hover:bg-indigo-100 text-indigo-700 cursor-pointer rounded-xl flex items-center gap-1.5 transition-colors shadow-none"
+                          className="flex-1 sm:flex-initial h-9 px-3.5 text-xs sm:text-sm font-medium bg-indigo-50 hover:bg-indigo-100 text-indigo-700 cursor-pointer rounded-xl flex items-center justify-center gap-1.5 transition-colors shadow-none"
                         >
                           <Share2 className="w-4 h-4" />
                           <span>Share Link</span>
@@ -1418,7 +1413,7 @@ const Dashboard = () => {
                           type="button"
                           disabled={isDeletingThis}
                           onClick={() => DeleteFileFunction(file)}
-                          className="h-9 px-3 text-xs sm:text-sm font-medium bg-rose-50 hover:bg-rose-100 text-rose-700 cursor-pointer rounded-xl flex items-center gap-1.5 transition-colors shadow-none disabled:opacity-60"
+                          className="flex-1 sm:flex-initial h-9 px-3 text-xs sm:text-sm font-medium bg-rose-50 hover:bg-rose-100 text-rose-700 cursor-pointer rounded-xl flex items-center justify-center gap-1.5 transition-colors shadow-none disabled:opacity-60"
                         >
                           <Trash2 className="w-4 h-4" />
                           <span>{isDeletingThis ? "Deleting..." : "Delete"}</span>

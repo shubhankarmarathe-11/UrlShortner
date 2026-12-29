@@ -6,7 +6,7 @@ import {
   MousePointerClick,
   Users,
   Zap,
-  Globe,
+
   Clock,
   Laptop,
   Smartphone,
@@ -176,13 +176,12 @@ function AnalyticsTable({ data }: { data: Analytics[] }) {
                 <TableCell className="py-3.5 px-4 text-right">
                   {item.responseTimeMs !== null && item.responseTimeMs !== undefined ? (
                     <span
-                      className={`inline-block text-xs font-mono font-semibold px-2 py-0.5 rounded-md ${
-                        item.responseTimeMs < 100
-                          ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                          : item.responseTimeMs < 300
+                      className={`inline-block text-xs font-mono font-semibold px-2 py-0.5 rounded-md ${item.responseTimeMs < 100
+                        ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                        : item.responseTimeMs < 300
                           ? "bg-amber-50 text-amber-700 border border-amber-200"
                           : "bg-rose-50 text-rose-700 border border-rose-200"
-                      }`}
+                        }`}
                     >
                       {item.responseTimeMs} ms
                     </span>
@@ -350,9 +349,9 @@ export const AnalyticsPage = () => {
   const avgLatency =
     validLatencies.length > 0
       ? Math.round(
-          validLatencies.reduce((acc, curr) => acc + (curr.responseTimeMs || 0), 0) /
-            validLatencies.length,
-        )
+        validLatencies.reduce((acc, curr) => acc + (curr.responseTimeMs || 0), 0) /
+        validLatencies.length,
+      )
       : null;
 
   return (

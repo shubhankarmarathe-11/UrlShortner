@@ -182,15 +182,15 @@ const Login = () => {
 
       {/* Header */}
       <header className="sticky top-0 z-40 backdrop-blur-md bg-white/70 border-b border-sky-100/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex justify-between items-center">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex justify-between items-center gap-2">
           <div
             onClick={() => navigate("/")}
-            className="flex items-center gap-2.5 sm:gap-3 cursor-pointer group"
+            className="flex items-center gap-2 sm:gap-3 cursor-pointer group min-w-0"
           >
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-sky-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/20 group-hover:scale-105 transition-transform">
-              <Link2 className="w-5 h-5" />
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-sky-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/20 group-hover:scale-105 transition-transform shrink-0">
+              <Link2 className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
             </div>
-            <span className="text-xl sm:text-2xl font-bold tracking-tight bg-gradient-to-r from-indigo-600 via-indigo-700 to-sky-600 bg-clip-text text-transparent">
+            <span className="text-lg sm:text-2xl font-bold tracking-tight bg-gradient-to-r from-indigo-600 via-indigo-700 to-sky-600 bg-clip-text text-transparent truncate">
               UrlShortner
             </span>
           </div>
@@ -199,7 +199,7 @@ const Login = () => {
             <Button
               onClick={() => SetshowForget(false)}
               variant="ghost"
-              className="text-slate-600 hover:text-indigo-600 hover:bg-indigo-50/60 font-medium text-sm sm:text-base flex items-center gap-1.5 cursor-pointer"
+              className="text-slate-600 hover:text-indigo-600 hover:bg-indigo-50/60 font-medium text-xs sm:text-base flex items-center gap-1.5 cursor-pointer px-2.5 sm:px-3"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Back to Login</span>
@@ -208,24 +208,25 @@ const Login = () => {
             <Button
               onClick={() => navigate("/")}
               variant="ghost"
-              className="text-slate-600 hover:text-indigo-600 hover:bg-indigo-50/60 font-medium text-sm sm:text-base flex items-center gap-1.5 cursor-pointer"
+              className="text-slate-600 hover:text-indigo-600 hover:bg-indigo-50/60 font-medium text-xs sm:text-base flex items-center gap-1.5 cursor-pointer px-2.5 sm:px-3"
             >
               <ArrowLeft className="w-4 h-4" />
-              <span>Back to Home</span>
+              <span className="sm:hidden">Home</span>
+              <span className="hidden sm:inline">Back to Home</span>
             </Button>
           )}
         </div>
       </header>
 
       {/* Content Container */}
-      <main className="flex-1 flex items-center justify-center px-4 sm:px-6 py-8 sm:py-12">
+      <main className="flex-1 flex items-center justify-center px-4 sm:px-6 py-6 sm:py-12">
         {showForget ? (
           <div className="w-full max-w-xl animate-in fade-in duration-300">
             <ForgetPassword />
           </div>
         ) : (
           <div className="w-full max-w-md animate-in fade-in duration-300">
-            <Card className="bg-white border border-sky-100 shadow-xl shadow-slate-200/60 rounded-2xl p-6 sm:p-8">
+            <Card className="bg-white border border-sky-100 shadow-xl shadow-slate-200/60 rounded-2xl p-5 sm:p-8">
               <div className="flex flex-col items-center text-center mb-6">
                 <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-4 shadow-xs">
                   <LogIn className="w-6 h-6" />
@@ -339,7 +340,7 @@ const Login = () => {
                   </div>
 
                   {/* Google Login */}
-                  <div className="flex flex-col items-center justify-center my-2 gap-2">
+                  <div className="w-full flex flex-col items-center justify-center my-2 gap-2 overflow-hidden">
                     {googleLoading && (
                       <div className="flex items-center gap-2 text-xs text-indigo-600 font-medium">
                         <Spinner className="w-3.5 h-3.5" />
@@ -353,7 +354,7 @@ const Login = () => {
                         text="signin_with"
                         size="large"
                         theme="outline"
-                        width="340"
+                        width="280"
                         onSuccess={handleSuccess}
                         onError={() => {
                           setGoogleLoading(false);

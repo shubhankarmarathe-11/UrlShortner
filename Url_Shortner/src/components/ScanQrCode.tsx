@@ -254,13 +254,13 @@ export function ScanQrCode() {
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 w-full sm:w-auto">
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
                 onClick={() => setPaused((prev) => !prev)}
-                className="h-9 px-3 text-xs font-semibold border-slate-200 text-slate-700 hover:text-indigo-600 rounded-xl cursor-pointer flex items-center gap-1.5"
+                className="flex-1 sm:flex-initial h-9 px-3 text-xs font-semibold border-slate-200 text-slate-700 hover:text-indigo-600 rounded-xl cursor-pointer flex items-center justify-center gap-1.5"
               >
                 {paused ? (
                   <>
@@ -280,7 +280,7 @@ export function ScanQrCode() {
                 variant="outline"
                 size="sm"
                 onClick={handleRetryCamera}
-                className="h-9 px-3 text-xs font-semibold border-slate-200 text-slate-700 hover:text-indigo-600 rounded-xl cursor-pointer flex items-center gap-1.5"
+                className="flex-1 sm:flex-initial h-9 px-3 text-xs font-semibold border-slate-200 text-slate-700 hover:text-indigo-600 rounded-xl cursor-pointer flex items-center justify-center gap-1.5"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>Restart</span>
@@ -305,7 +305,7 @@ export function ScanQrCode() {
             </Alert>
           )}
 
-          <div className="relative w-full max-w-md mx-auto aspect-square rounded-2xl overflow-hidden border border-sky-100 bg-slate-950 shadow-inner">
+          <div className="relative w-full max-w-[280px] sm:max-w-md mx-auto aspect-square rounded-2xl overflow-hidden border border-sky-100 bg-slate-950 shadow-inner">
             <Scanner
               key={scannerKey}
               onScan={handleScan}

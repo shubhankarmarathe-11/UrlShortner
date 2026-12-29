@@ -11,7 +11,7 @@ export const CHUNK_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB per chunk
 export const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024; // 50 MB max limit
 export const UPLOAD_CHUNK_DELAY_MS = 200;
 
-export const FILE_UPLOAD_ENDPOINT = `${AUTH_URL || "http://localhost:8000"}/api/file/upload_file`;
+export const FILE_UPLOAD_ENDPOINT = `${AUTH_URL || ""}/api/file/upload_file`;
 
 export interface CustomerRecord {
   mykey: number;
