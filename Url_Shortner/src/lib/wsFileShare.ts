@@ -1,4 +1,4 @@
-import { AUTH_URL } from "@/lib/api";
+import { HOST_URL } from "@/lib/api";
 
 export const WS_FRAME_SIZE_BYTES = 256 * 1024; // 256 KB per WebSocket binary frame
 export const WS_MAX_BUFFERED_BYTES = 2 * 1024 * 1024;
@@ -23,7 +23,7 @@ export function getWebSocketShareEndpoint(): string {
     return `${envWs.trim().replace(/\/+$/, "")}/sharefile`;
   }
 
-  const baseHttp = (AUTH_URL || "http://localhost:8000")
+  const baseHttp = HOST_URL
     .trim()
     .replace(/\/+$/, "");
   const wsBase = baseHttp
