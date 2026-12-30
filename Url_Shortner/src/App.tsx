@@ -8,6 +8,7 @@ import AuthenticateEmail from "./pages/Auth/AuthenticateEmail";
 import FileUpload from "./pages/Upload/FileUpload";
 import InstantShare from "./pages/InstantShare/InstantShare";
 import { RedirectIfAuthenticated } from "./components/RedirectIfAuthenticated";
+import { RequireAuth } from "./components/RequireAuth";
 
 function App() {
   return (
@@ -77,18 +78,18 @@ function App() {
         <Route
           path="/upload"
           element={
-            <>
+            <RequireAuth>
               <FileUpload />
-            </>
+            </RequireAuth>
           }
         />
 
         <Route
           path="/instant-share"
           element={
-            <>
+            <RequireAuth>
               <InstantShare />
-            </>
+            </RequireAuth>
           }
         />
       </Routes>
