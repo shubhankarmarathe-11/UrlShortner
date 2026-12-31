@@ -61,8 +61,7 @@ services:
   backend:
     build: ./Backend/UrlShort
     image: express_backend_url
-    ports:
-      - "3000:3000"
+
     env_file: ./global.env
 
     depends_on:
@@ -88,8 +87,6 @@ services:
   nginx:
     image: nginx:latest
     container_name: nginx
-    ports:
-      - "80:80"
     networks:
       - web
     restart: always
