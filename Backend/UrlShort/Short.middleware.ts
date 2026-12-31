@@ -28,14 +28,14 @@ export async function CreateNewEntryMiddleware(
   Next: NextFunction,
 ) {
   try {
-    let { slug, longlink, expiretime } = req.body;
+    let { name, slug, longlink, expiretime } = req.body;
 
     if ((await RedisCli.get(`${req.ip}newentry`)) != null)
       return res.status(401).send("in progress please wait");
 
     await RedisCli.set(`${req.ip}newentry`, "true");
 
-    if (slug == "" || longlink == "" || expiretime == "") {
+    if (name == "" || slug == "" || longlink == "" || expiretime == "") {
       await RedisCli.del(`${req.ip}newentry`);
       return res.status(401).send(" please enter the proper details");
     }

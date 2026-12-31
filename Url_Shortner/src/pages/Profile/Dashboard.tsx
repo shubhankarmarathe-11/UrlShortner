@@ -29,6 +29,7 @@ import {
   FileCode2,
   HardDrive,
   Share2,
+  QrCode,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect, useRef } from "react";
@@ -40,6 +41,8 @@ import { Spinner } from "@/components/ui/spinner";
 import { Card, CardContent } from "@/components/ui/card";
 import { CreateShortLinkForm } from "@/components/CreateShortLinkForm";
 import { ShareNavMenu } from "@/components/ShareNavMenu";
+import { ShortLinkQrModal } from "@/components/ShortLinkQrModal";
+import type { ShortLinkQrTarget } from "@/components/ShortLinkQrModal";
 import {
   AUTH_URL,
   SHORT_URL,
@@ -119,6 +122,8 @@ const Dashboard = () => {
   const [deletingFileId, setDeletingFileId] = useState<string | null>(null);
   const [shareTargetFile, setShareTargetFile] =
     useState<UploadedFileItem | null>(null);
+  const [qrTargetLink, setQrTargetLink] =
+    useState<ShortLinkQrTarget | null>(null);
 
   function ShowAlert(status: boolean, title: string, desc: string) {
     if (alertTimerRef.current) {
@@ -525,10 +530,11 @@ const Dashboard = () => {
   const filteredLinks = FetchedLinks.filter((item: any) => {
     if (!searchQuery.trim()) return true;
     const q = searchQuery.toLowerCase();
+    const matchesName = item.Name?.toLowerCase().includes(q);
     const matchesSlug = item.Slug?.toLowerCase().includes(q);
     const matchesLongUrl =
       !isProtectedFileLink(item) && item.LongUrl?.toLowerCase().includes(q);
-    return matchesSlug || matchesLongUrl;
+    return matchesName || matchesSlug || matchesLongUrl;
   });
 
   // Filter uploaded files by search query
@@ -559,6 +565,15 @@ const Dashboard = () => {
             </div>
           </Alert>
         </div>
+      )}
+
+      {/* Short Link QR Code Modal Dialog */}
+      {qrTargetLink && (
+        <ShortLinkQrModal
+          target={qrTargetLink}
+          onClose={() => setQrTargetLink(null)}
+          onAlert={ShowAlert}
+        />
       )}
 
       {/* Share File Short Link Modal Dialog */}
@@ -599,6 +614,7 @@ const Dashboard = () => {
             <CreateShortLinkForm
               key={shareTargetFile.id}
               hideLongUrl={true}
+              initialName={shareTargetFile.filename}
               initialUrl={
                 shareTargetFile.hasServerId
                   ? `${(AUTH_URL || window.location.origin).replace(/\/+$/, "")}/api/file/download_file/${encodeURIComponent(shareTargetFile.id)}`
@@ -999,7 +1015,7 @@ const Dashboard = () => {
                   <Search className="absolute left-3 w-4 h-4 text-slate-400 pointer-events-none" />
                   <Input
                     type="text"
-                    placeholder="Filter by slug or URL..."
+                    placeholder="Filter by name, slug, or URL..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="h-9.5 pl-9 pr-3 text-xs bg-white border-slate-200 rounded-lg focus-visible:ring-2 focus-visible:ring-indigo-500/20 focus-visible:border-indigo-500"
@@ -1075,12 +1091,22 @@ const Dashboard = () => {
                     className="group bg-white border border-sky-100 hover:border-indigo-200 hover:shadow-lg shadow-sm transition-all duration-200 rounded-2xl p-4 sm:p-6"
                   >
                     <CardContent className="p-0 space-y-4">
-                      {/* Top Row: Slug, Expiration, and Actions */}
+                      {/* Top Row: Name, Slug, Expiration, and Actions */}
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
-                        <div className="flex flex-wrap items-center gap-2.5">
-                          <span className="text-lg font-bold text-slate-900 flex items-center gap-1.5">
-                            <span className="text-indigo-600 font-mono">/</span>
-                            {data.Slug}
+                        <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+                          {data.Name && (
+                            <span className="text-base sm:text-lg font-bold text-slate-900 truncate max-w-full">
+                              {data.Name}
+                            </span>
+                          )}
+                          <span
+                            className={`flex items-center gap-1 ${data.Name
+                              ? "text-xs sm:text-sm font-semibold font-mono text-indigo-700 bg-indigo-50 border border-indigo-100 px-2.5 py-0.5 rounded-lg"
+                              : "text-lg font-bold text-slate-900"
+                              }`}
+                          >
+                            {/* <span className="text-indigo-600 font-mono">/</span>
+                            {data.Slug} */}
                           </span>
                           <span
                             className={`text-xs px-2.5 py-0.5 rounded-full font-medium ${isExpired
@@ -1163,24 +1189,39 @@ const Dashboard = () => {
                         </div>
 
                         {/* Action Buttons */}
-                        <div className="flex items-center gap-2 shrink-0 w-full lg:w-auto">
+                        <div className="grid grid-cols-3 sm:flex items-center gap-2 shrink-0 w-full lg:w-auto">
                           <Button
-                            className="flex-1 lg:flex-initial h-9 px-3.5 text-xs sm:text-sm font-medium bg-indigo-50 hover:bg-indigo-100 text-indigo-700 cursor-pointer rounded-xl flex items-center justify-center gap-1.5 transition-colors shadow-none"
+                            type="button"
+                            className="h-9 px-2.5 sm:px-3.5 text-xs sm:text-sm font-medium bg-sky-50 hover:bg-sky-100 text-sky-700 cursor-pointer rounded-xl flex items-center justify-center gap-1.5 transition-colors shadow-none"
+                            onClick={() =>
+                              setQrTargetLink({
+                                shortUrl,
+                                slug: data.Name,
+                                isFileLink,
+                              })
+                            }
+                          >
+                            <QrCode className="w-4 h-4 shrink-0" />
+                            <span>QR Code</span>
+                          </Button>
+
+                          <Button
+                            className="flex-1 lg:flex-initial h-9 px-2.5 sm:px-3.5 text-xs sm:text-sm font-medium bg-indigo-50 hover:bg-indigo-100 text-indigo-700 cursor-pointer rounded-xl flex items-center justify-center gap-1.5 transition-colors shadow-none"
                             onClick={() => {
                               navigate(`/dashboard/${data._id}`);
                             }}
                           >
-                            <BarChart3 className="w-4 h-4" />
+                            <BarChart3 className="w-4 h-4 shrink-0" />
                             <span>Analytics</span>
                           </Button>
 
                           <Button
-                            className="flex-1 lg:flex-initial h-9 px-3 text-xs sm:text-sm font-medium bg-rose-50 hover:bg-rose-100 text-rose-700 cursor-pointer rounded-xl flex items-center justify-center gap-1.5 transition-colors shadow-none"
+                            className="flex-1 lg:flex-initial h-9 px-2.5 sm:px-3 text-xs sm:text-sm font-medium bg-rose-50 hover:bg-rose-100 text-rose-700 cursor-pointer rounded-xl flex items-center justify-center gap-1.5 transition-colors shadow-none"
                             onClick={() => {
                               DeleteLinkFunction(data._id);
                             }}
                           >
-                            <Trash2 className="w-4 h-4" />
+                            <Trash2 className="w-4 h-4 shrink-0" />
                             <span>Delete</span>
                           </Button>
                         </div>

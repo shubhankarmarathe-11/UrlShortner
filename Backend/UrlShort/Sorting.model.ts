@@ -2,6 +2,10 @@ import mongoose, { Schema } from "mongoose";
 
 const UrlSchema = new mongoose.Schema(
   {
+    Name: {
+      type: String,
+      required: true,
+    },
     LongUrl: {
       type: String,
       required: true,

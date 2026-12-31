@@ -4,11 +4,13 @@ import { db, client } from "./config/mongoconfig.js";
 import { ObjectId } from "mongodb";
 
 export async function EntryService({
+  name,
   slug,
   userId,
   longlink,
   expiretime,
 }: {
+  name: string;
   slug: string;
   userId: string;
   longlink: string;
@@ -23,6 +25,7 @@ export async function EntryService({
 
     const InsetDoc = await urlcolletion.insertOne(
       {
+        Name: name,
         LongUrl: longlink,
         UserId: userId,
         Slug: slug,

@@ -14,11 +14,12 @@ import { pipeline } from 'stream/promises'
 
 export async function CreateEntry(req: Request, res: Response) {
   try {
-    let { slug, longlink, expiretime, userId } = req.body;
+    let { name, slug, longlink, expiretime, userId } = req.body;
 
     console.log("userIdcreate", userId);
 
     const Insert = await EntryService({
+      name: name,
       slug: slug,
       expiretime: new Date(expiretime),
       longlink: longlink,

@@ -1,12 +1,13 @@
 import { useState } from "react";
 import axios from "axios";
-import { Calendar, Hash, Link2, Lock, Plus, Shuffle } from "lucide-react";
+import { Calendar, Hash, Link2, Lock, Plus, Shuffle, Tag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SHORT_URL, getErrorMessage } from "@/lib/api";
 import { generateRandomSlug } from "@/lib/utils";
 
 interface CreateShortLinkFormProps {
+  initialName?: string;
   initialUrl?: string;
   hideLongUrl?: boolean;
   submitLabel?: string;
@@ -16,6 +17,7 @@ interface CreateShortLinkFormProps {
 }
 
 export function CreateShortLinkForm({
+  initialName = "",
   initialUrl = "",
   hideLongUrl = false,
   submitLabel = "Create Short Link",
@@ -27,6 +29,7 @@ export function CreateShortLinkForm({
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [linkData, setLinkData] = useState(() => ({
+    name: initialName,
     longlink: initialUrl,
     slug: initialUrl ? generateRandomSlug() : "",
     datetime: "",
@@ -48,11 +51,15 @@ export function CreateShortLinkForm({
   };
 
   async function handleSubmit() {
-    if (!linkData.longlink.trim() || !linkData.slug.trim()) {
+    if (
+      !linkData.name.trim() ||
+      !linkData.longlink.trim() ||
+      !linkData.slug.trim()
+    ) {
       onAlert(
         true,
         "Missing Fields",
-        "Please provide both destination URL and custom slug.",
+        "Please provide link name, destination URL, and custom slug.",
       );
       return;
     }
@@ -66,6 +73,7 @@ export function CreateShortLinkForm({
       const res = await axios.post(
         `${SHORT_URL}/api/short/link`,
         {
+          name: linkData.name.trim(),
           slug: linkData.slug.trim(),
           longlink: linkData.longlink.trim(),
           expiretime: expireDate,
@@ -74,7 +82,7 @@ export function CreateShortLinkForm({
       );
 
       if (res.status === 201 || res.status === 200) {
-        setLinkData({ datetime: "", longlink: "", slug: "" });
+        setLinkData({ name: "", datetime: "", longlink: "", slug: "" });
         onAlert(true, "Success", "Short link created successfully!");
         onSuccess();
       }
@@ -97,6 +105,24 @@ export function CreateShortLinkForm({
       }}
       className="space-y-5"
     >
+      {/* Link Name */}
+      <div className="space-y-1.5">
+        <label className="text-xs sm:text-sm font-semibold text-slate-700 flex items-center gap-1.5">
+          <Tag className="w-4 h-4 text-indigo-500" />
+          <span>Link Name</span>
+        </label>
+        <Input
+          type="text"
+          placeholder="e.g. Portfolio Resume, Campaign Landing Page"
+          value={linkData.name}
+          onChange={(e) => {
+            setLinkData((prev) => ({ ...prev, name: e.target.value }));
+          }}
+          className="h-12 px-4 text-sm bg-white border-slate-200 rounded-xl focus-visible:ring-2 focus-visible:ring-indigo-500/20 focus-visible:border-indigo-500 transition-all"
+          required={true}
+        />
+      </div>
+
       {/* Long URL (hidden when sharing an uploaded file so real URL is not exposed) */}
       {hideLongUrl ? (
         <div className="rounded-xl bg-indigo-50/70 border border-indigo-100 px-3.5 py-2.5 flex items-center gap-2 text-xs font-medium text-indigo-700">
